@@ -67,7 +67,7 @@ export function TradeModal({ game, me, fleets, dispatch, onClose }: Props) {
       )}
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr]">
         <Pane game={game} owner={getPlayer(game, me)} receiver={to} title="You give" fleet={fleets[me]} side={give} onChange={setGive} />
-        <ArrowLeftRight className="self-center justify-self-center text-gold max-sm:rotate-90" aria-hidden />
+        <ArrowLeftRight className="self-center justify-self-center text-bone max-sm:rotate-90" aria-hidden />
         <Pane key={to} game={game} owner={rival} receiver={me} title={`${rival.name} gives`} fleet={fleets[to]} side={get} onChange={setGet} />
       </div>
       <p aria-live="polite" className="mt-4 text-center">
@@ -113,8 +113,8 @@ function Pane({ game, owner, receiver, title, fleet, side, onChange }: PaneProps
     onChange({ ...side, cash: Math.min(Math.max(0, Math.floor(cash / 1_000) * 1_000), owner.cash) })
 
   return (
-    <section className="min-w-0 rounded-lg bg-onyx-deep/60 p-3 ring-1 ring-gold/30">
-      <h3 className="flex items-center gap-2 font-display text-xl text-gold-light">
+    <section className="min-w-0 rounded-lg bg-onyx-deep/60 p-3 ring-1 ring-bone/30">
+      <h3 className="flex items-center gap-2 font-display text-xl text-ivory">
         <MoverIcon fleet={fleet ?? 'SEA'} tier={owner.tier} color={playerColor(owner.id)} className="w-9" />
         {title}
       </h3>
@@ -128,7 +128,7 @@ function Pane({ game, owner, receiver, title, fleet, side, onChange }: PaneProps
           step={1_000}
           value={side.cash}
           onChange={(event) => setCash(Number(event.target.value))}
-          className="h-9 min-w-0 flex-1 accent-gold"
+          className="h-9 min-w-0 flex-1 accent-bone"
         />
         <label className="flex items-center gap-1 text-sm">
           M
@@ -140,13 +140,13 @@ function Pane({ game, owner, receiver, title, fleet, side, onChange }: PaneProps
             value={side.cash === 0 ? '' : side.cash / 1_000}
             placeholder="0"
             onChange={(event) => setCash((Number(event.target.value) || 0) * 1_000)}
-            className="w-16 rounded-md border border-gold/50 bg-onyx-deep px-1.5 py-1 text-right"
+            className="w-16 rounded-md border border-bone/50 bg-onyx-deep px-1.5 py-1 text-right"
           />
           k
         </label>
       </div>
       <p className="text-xs text-mist">of {money(owner.cash)}</p>
-      <div className="scroll-gold mt-2 grid max-h-52 grid-cols-2 gap-2 overflow-y-auto p-1">
+      <div className="scroll-bone mt-2 grid max-h-52 grid-cols-2 gap-2 overflow-y-auto p-1">
         {properties.map((index) => (
           <DeedChoice
             key={index}
@@ -175,7 +175,7 @@ function Pane({ game, owner, receiver, title, fleet, side, onChange }: PaneProps
         <label className="mt-2 flex min-h-8 items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="size-4 accent-gold"
+            className="size-4 accent-bone"
             checked={side.jailCards > 0}
             onChange={(event) => onChange({ ...side, jailCards: event.target.checked ? 1 : 0 })}
           />
@@ -204,7 +204,7 @@ function DeedChoice({ game, index, type, name, receiver, checked, onChange }: De
   )
   return (
     <label
-      className={`relative cursor-pointer overflow-hidden rounded-md bg-cream text-ink transition has-focus-visible:outline-2 has-focus-visible:outline-gold-light ${checked ? '-translate-y-0.5 shadow-[0_0_0_3px_var(--color-gold)]' : 'opacity-85 hover:opacity-100'}`}
+      className={`relative cursor-pointer overflow-hidden rounded-md bg-cream text-ink transition has-focus-visible:outline-2 has-focus-visible:outline-ivory ${checked ? '-translate-y-0.5 shadow-[0_0_0_3px_var(--color-bone)]' : 'opacity-85 hover:opacity-100'}`}
     >
       <input
         type={type}
@@ -220,7 +220,7 @@ function DeedChoice({ game, index, type, name, receiver, checked, onChange }: De
         {completes && <span className="block font-semibold text-[#7a5a00]">Completes a set</span>}
       </span>
       {checked && (
-        <Check className="absolute right-1 bottom-1 size-4 rounded-full bg-ink p-0.5 text-gold-light" strokeWidth={4} aria-hidden />
+        <Check className="absolute right-1 bottom-1 size-4 rounded-full bg-ink p-0.5 text-ivory" strokeWidth={4} aria-hidden />
       )}
     </label>
   )
@@ -242,7 +242,7 @@ export function OfferModal({ game, trade, me, dispatch }: { trade: Trade } & Pic
       <ModalTitle note={mine && trade.forced ? 'Only Not Today! can stop it.' : undefined}>{title}</ModalTitle>
       <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 sm:gap-3">
         <OfferSide title="You give">{listItems(mine ? trade.get : trade.give)}</OfferSide>
-        <ArrowLeftRight className="self-center text-gold" aria-hidden />
+        <ArrowLeftRight className="self-center text-bone" aria-hidden />
         <OfferSide title="You get">{listItems(mine ? trade.give : trade.get)}</OfferSide>
       </div>
       {mine && (
@@ -272,7 +272,7 @@ export function OfferModal({ game, trade, me, dispatch }: { trade: Trade } & Pic
 
 function OfferSide({ title, children }: { title: string; children: string[] }) {
   return (
-    <section className="rounded-lg bg-onyx-deep/70 p-3 ring-1 ring-gold/30">
+    <section className="rounded-lg bg-onyx-deep/70 p-3 ring-1 ring-bone/30">
       <h3 className="text-sm text-mist">{title}</h3>
       <ul className="mt-1 text-lg leading-snug font-medium">
         {children.length > 0 ? children.map((item) => <li key={item}>{item}</li>) : <li>Nothing</li>}
@@ -343,7 +343,7 @@ export function DealModal({ game, me, dispatch, onClose, cardId }: Omit<Props, '
 function Choices({ legend, empty, children }: { legend: string; empty: string | null; children: ReactNode }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1 font-medium text-gold-light">{legend}</legend>
+      <legend className="mb-1 font-medium text-ivory">{legend}</legend>
       {empty ? <p className="text-sm text-mist">{empty}</p> : children}
     </fieldset>
   )

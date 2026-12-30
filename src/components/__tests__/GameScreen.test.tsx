@@ -1,5 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { PROPERTY_INDEXES, propertyAt } from '../../engine/board.ts'
 import { chooseAiAction } from '../../engine/aiPlayer.ts'
 import { gameReducer } from '../../engine/gameReducer.ts'
 import { getActivePlayer } from '../../engine/rules.ts'
@@ -89,6 +90,19 @@ describe('GameScreen', () => {
     const html = render(createGame([{ name: 'Ann', isAI: false }, { name: 'Bot', isAI: true }], 1))
     expect(html).toContain('M372,000')
     expect(html).toContain('M628,000 to go')
+  })
+
+  it('shows who owns what for every player at once', () => {
+    const game = createGame([{ name: 'Ann', isAI: false }, { name: 'Bot', isAI: true }], 1)
+    const [mine, theirs] = PROPERTY_INDEXES
+    for (const [index, owner] of [[mine, 0], [theirs, 1]] as const) {
+      const property = game.properties[index ?? -1]
+      if (property) property.owner = owner
+    }
+    const html = render(game)
+    for (const index of [mine, theirs]) expect(html).toContain(`title="${propertyAt(index ?? -1).name}"`)
+    expect(html).toContain('>You</span>')
+    expect(html).toContain('>Bot</span>')
   })
 
   it('compares both tiers when offering an upgrade', () => {

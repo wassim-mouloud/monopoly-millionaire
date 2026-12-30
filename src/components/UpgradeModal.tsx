@@ -5,7 +5,7 @@ import { GO_SALARY, UPGRADE_COST } from '../engine/constants.ts'
 import type { GameAction, Player, Tier } from '../engine/types.ts'
 import type { Fleet } from '../store/gameStore.ts'
 import { Button } from './Button.tsx'
-import { Stars } from './MillionProgress.tsx'
+import { Stars } from './Players.tsx'
 import { Modal, ModalActions, ModalTitle } from './Modal.tsx'
 import { MoverIcon } from './MoverIcon.tsx'
 import { money, MOVER_NAMES, playerColor, TIER_NAMES } from './theme.ts'
@@ -50,7 +50,7 @@ export function UpgradeModal({ player, fleet, dispatch }: Props) {
       </ModalTitle>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
         <TierCard tier={tier} fleet={fleet} color={playerColor(player.id)} />
-        <ArrowRight className="text-gold sm:size-8" aria-hidden />
+        <ArrowRight className="text-bone sm:size-8" aria-hidden />
         <TierCard tier={next} fleet={fleet} color={playerColor(player.id)} featured />
       </div>
       <p className="mt-4 text-center">
@@ -69,7 +69,7 @@ export function UpgradeModal({ player, fleet, dispatch }: Props) {
 function TierCard({ tier, fleet, color, featured = false }: { tier: Tier; fleet: Fleet; color: string; featured?: boolean }) {
   return (
     <section
-      className={`h-full rounded-lg p-3 sm:p-4 ${featured ? 'bg-onyx-raised shadow-[0_0_30px_rgb(212_175_55/0.35)] ring-2 ring-gold' : 'bg-onyx-deep/60 ring-1 ring-gold/25'}`}
+      className={`h-full rounded-lg p-3 sm:p-4 ${featured ? 'bg-onyx-raised shadow-[0_0_30px_rgb(241_233_218/0.3)] ring-2 ring-bone' : 'bg-onyx-deep/60 ring-1 ring-bone/25'}`}
     >
       <div className="grid h-20 place-items-center sm:h-24">
         <motion.div
@@ -90,9 +90,9 @@ function TierCard({ tier, fleet, color, featured = false }: { tier: Tier; fleet:
           ['GO salary', money(GO_SALARY[tier])],
           ...EXAMPLES.map((id) => [perkLabel(id), perk(id, tier)]),
         ].map(([label, value]) => (
-          <div key={label} className="border-t border-gold/20 py-1.5 sm:flex sm:items-baseline sm:justify-between sm:gap-2">
+          <div key={label} className="border-t border-bone/20 py-1.5 sm:flex sm:items-baseline sm:justify-between sm:gap-2">
             <dt className="leading-tight text-mist">{label}</dt>
-            <dd className={`font-semibold whitespace-nowrap ${featured ? 'text-gold-light' : ''}`}>{value}</dd>
+            <dd className={`font-semibold whitespace-nowrap ${featured ? 'text-ivory' : ''}`}>{value}</dd>
           </div>
         ))}
       </dl>
@@ -100,12 +100,12 @@ function TierCard({ tier, fleet, color, featured = false }: { tier: Tier; fleet:
   )
 }
 
-/** Slow golden rays, like a showroom reveal. */
+/** Slow, faint rays, like a showroom reveal. */
 function Rays() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none absolute top-1/2 left-1/2 size-[180vmax] -translate-1/2 rounded-full bg-[repeating-conic-gradient(rgb(212_175_55/0.16)_0_7deg,transparent_7deg_20deg)] mask-radial-from-0% mask-radial-to-60%"
+      className="pointer-events-none absolute top-1/2 left-1/2 size-[180vmax] -translate-1/2 rounded-full bg-[repeating-conic-gradient(rgb(241_233_218/0.09)_0_7deg,transparent_7deg_20deg)] mask-radial-from-0% mask-radial-to-60%"
       initial={{ opacity: 0, rotate: 0 }}
       animate={{ opacity: 1, rotate: 40 }}
       exit={{ opacity: 0 }}

@@ -16,6 +16,10 @@ interface Props {
   setPanel: (panel: OpenPanel) => void
 }
 
+const CARD_WIDTH = 88
+/** The narrowest side panel, less room for the tilted ends. */
+const FAN_WIDTH = 205
+
 /** Held Fortune cards, fanned along the bottom of the screen. */
 export function HandDock({ game, me, dispatch, setPanel }: Props) {
   const [selected, setSelected] = useState<string | null>(null)
@@ -57,8 +61,8 @@ export function HandDock({ game, me, dispatch, setPanel }: Props) {
         )}
       </AnimatePresence>
 
-      <div className="border-t border-gold/50 bg-onyx-deep/90 px-3 pt-2 lg:rounded-t-lg lg:border-x">
-        <h2 className="font-display text-lg leading-tight text-gold-light max-lg:sr-only">Your Fortune cards</h2>
+      <div className="border-t border-bone/50 bg-onyx-deep/90 px-3 pt-2 lg:rounded-t-lg lg:border-x">
+        <h2 className="font-display text-lg leading-tight text-ivory max-lg:sr-only">Your Fortune cards</h2>
         {hand.length === 0 ? (
           <p className="py-3 text-sm text-mist">None yet. Land on a glowing property to pick one up.</p>
         ) : (
@@ -69,6 +73,7 @@ export function HandDock({ game, me, dispatch, setPanel }: Props) {
                   key={card.id}
                   card={card}
                   offset={n - (hand.length - 1) / 2}
+                  overlap={Math.max(10, (CARD_WIDTH - FAN_WIDTH / hand.length) / 2)}
                   playable={playability(game, me, card) !== null}
                   selected={card.id === selected}
                   onSelect={() => setSelected(card.id === selected ? null : card.id)}
@@ -92,18 +97,21 @@ interface FannedProps {
   card: FortuneCard
   /** Distance from the middle of the fan, in cards. */
   offset: number
+  /** How far it slides under its neighbors, in pixels. */
+  overlap: number
   playable: boolean
   selected: boolean
   onSelect: () => void
 }
 
-function FannedCard({ card, offset, playable, selected, onSelect }: FannedProps) {
+function FannedCard({ card, offset, overlap, playable, selected, onSelect }: FannedProps) {
   const drop = Math.abs(offset) * 5
   const photo = picture(slotFor.cardFront(card.title))
   return (
     <motion.li
       layout
-      className="-mx-2.5 origin-bottom"
+      className="origin-bottom"
+      style={{ marginInline: -overlap }}
       initial={{ y: 140, rotate: 0 }}
       animate={{ y: selected ? -14 : drop, rotate: selected ? 0 : offset * 6, zIndex: selected ? 10 : 0 }}
       whileHover={{ y: -14, rotate: 0, zIndex: 11 }}
@@ -114,14 +122,14 @@ function FannedCard({ card, offset, playable, selected, onSelect }: FannedProps)
         type="button"
         aria-expanded={selected}
         onClick={onSelect}
-        className={`card-stock flex h-32 w-[88px] flex-col items-center overflow-hidden rounded-lg text-center text-ink ${playable ? 'outline-2 outline-gold drop-shadow-[0_0_7px_rgb(243_220_140/0.75)]' : ''} ${photo ? '' : 'px-1.5 pt-2.5'}`}
+        className={`card-stock flex h-32 w-[88px] flex-col items-center overflow-hidden rounded-lg text-center text-ink ${playable ? 'outline-2 outline-bone drop-shadow-[0_0_7px_rgb(241_233_218/0.3)]' : ''} ${photo ? '' : 'px-1.5 pt-2.5'}`}
       >
         {photo ? (
           <img src={photo} alt={card.title} className="size-full object-cover object-top" />
         ) : (
           <>
             <span className="font-display text-[15px] leading-tight font-semibold">{card.title}</span>
-            <Gem className="mt-3 text-gold-dark" aria-hidden />
+            <Gem className="mt-3 text-stone" aria-hidden />
           </>
         )}
         <span className="sr-only">{playable ? 'Can be played now' : 'Not playable yet'}</span>

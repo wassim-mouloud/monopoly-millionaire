@@ -51,5 +51,6 @@ export function allSlots(): string[] {
     ...BILL_DENOMINATIONS.map(slotFor.bill),
     'board-center',
     'table',
+    'troll',
   ]
 }

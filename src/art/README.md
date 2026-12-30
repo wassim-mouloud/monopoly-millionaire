@@ -13,7 +13,7 @@ there, rename its picture to match.
 
 | File name | Shown on |
 | --- | --- |
-| `table` | The table under the board |
+| `table` | The table on the start screen |
 | `board-center` | The middle of the board |
 | `go` | GO corner |
 | `jail` | Jail corner |
@@ -21,6 +21,12 @@ there, rename its picture to match.
 | `go-to-jail` | Go To Jail corner |
 | `chance-space` | Every Chance space |
 | `lifestyle-space` | Every Millionaire Lifestyle space |
+
+## A joke on a friend
+
+`troll` is a photo of a friend. For one of their turns it takes the place of the
+M on every bill, and later it comes with a jackpot of nothing. Their name and the
+wording are in `src/prank.ts`. Git ignores this photo, so it stays off GitHub.
 
 ## Movers
 

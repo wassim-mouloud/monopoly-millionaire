@@ -67,13 +67,13 @@ export function Modal({ label, children, onDismiss, placement = 'center', width 
       />
       {backdrop}
       <motion.div
-        className={`brushed-gold relative flex w-full flex-col p-1 shadow-[0_24px_80px_rgb(0_0_0/0.7)] ${frame} ${width}`}
+        className={`onyx-frame ring-1 ring-ivory/40 relative flex w-full flex-col p-1 shadow-[0_24px_80px_rgb(0_0_0/0.7)] ${frame} ${width}`}
         initial={hidden}
         animate={shown}
         exit={{ ...hidden, transition: { duration: 0.16 } }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
       >
-        <div className="onyx scroll-gold min-h-0 flex-1 overflow-y-auto rounded-[9px] p-4 sm:p-6">{children}</div>
+        <div className="onyx scroll-bone min-h-0 flex-1 overflow-y-auto rounded-[9px] p-4 sm:p-6">{children}</div>
       </motion.div>
     </dialog>
   )
@@ -82,7 +82,7 @@ export function Modal({ label, children, onDismiss, placement = 'center', width 
 export function ModalTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (
     <header className="mb-4">
-      <h2 className="font-display text-3xl leading-tight font-semibold text-balance text-gold-light">{children}</h2>
+      <h2 className="font-display text-3xl leading-tight font-semibold text-balance text-ivory">{children}</h2>
       {note && <p className="mt-1 text-mist">{note}</p>}
     </header>
   )

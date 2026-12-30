@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
-import { CircleHelp, Gem } from 'lucide-react'
 import { getCard, getFortuneCard } from '../engine/cards.ts'
 import type { DeckName } from '../engine/types.ts'
+import { ChanceMark } from './ChanceMark.tsx'
+import { Diamond } from './Diamond.tsx'
 import { Emblem } from './Emblem.tsx'
 import { picture, slotFor } from './pictures.ts'
 
@@ -15,18 +16,18 @@ const HEADINGS: Record<Kind, string> = {
 
 const FACE = 'col-start-1 row-start-1 flex min-h-56 w-full flex-col items-center rounded-lg p-2.5 text-center backface-hidden'
 
-/** The dark, gilded back shared by all three decks. */
+/** The dark back shared by all three decks. */
 function Back({ kind }: { kind: Kind }) {
   const photo = picture(slotFor.cardBack(kind)) ?? picture('card-back')
   if (photo) return <img src={photo} alt="" className={`${FACE} h-full object-cover p-0!`} />
   return (
-    <div className={`${FACE} justify-center border-2 border-gold bg-[repeating-linear-gradient(45deg,#08080a_0_7px,#1a1a1f_7px_14px)] text-gold shadow-[0_1px_0_#e0d3b0,0_2px_0_#cdbd94,0_3px_0_#a8966c,0_8px_16px_rgb(0_0_0/0.6)]`}>
-      <span className="grid size-24 place-items-center rounded-full border border-gold/60 bg-onyx-deep">
-        {kind === 'CHANCE' && <CircleHelp className="size-14" strokeWidth={1.4} aria-hidden />}
-        {kind === 'LIFESTYLE' && <Gem className="size-14" strokeWidth={1.4} aria-hidden />}
+    <div className={`${FACE} justify-center border-2 border-bone bg-[repeating-linear-gradient(45deg,#08080a_0_7px,#1a1a1f_7px_14px)] text-bone shadow-[0_1px_0_#e0d3b0,0_2px_0_#cdbd94,0_3px_0_#a8966c,0_8px_16px_rgb(0_0_0/0.6)]`}>
+      <span className="grid size-24 place-items-center rounded-full border border-bone/60 bg-onyx-deep">
+        {kind === 'CHANCE' && <ChanceMark className="size-16" />}
+        {kind === 'LIFESTYLE' && <Diamond className="w-18" />}
         {kind === 'FORTUNE' && <Emblem className="w-16" />}
       </span>
-      <span className="mt-3 font-display text-lg leading-tight text-gold-light">{HEADINGS[kind]}</span>
+      <span className="mt-3 font-display text-lg leading-tight text-ivory">{HEADINGS[kind]}</span>
     </div>
   )
 }
@@ -83,10 +84,14 @@ function Front({ kind, title, text, footer }: { kind: Kind } & NonNullable<FlipP
   }
   return (
     <div className={`${FACE} card-stock text-ink`}>
-      <span aria-hidden className="pointer-events-none absolute inset-1.5 rounded border border-gold-dark/60" />
+      <span aria-hidden className="pointer-events-none absolute inset-1.5 rounded border border-stone/60" />
       <p className="mt-1 text-xs font-medium">{HEADINGS[kind]}</p>
-      <div className="my-2 text-gold-dark">
-        {kind === 'CHANCE' ? <CircleHelp aria-hidden /> : <Gem aria-hidden />}
+      <div className="my-2 text-stone">
+        {kind === 'CHANCE' ? (
+          <span aria-hidden className="block font-display text-5xl leading-none font-semibold text-ink">?</span>
+        ) : (
+          <Diamond className="w-14" />
+        )}
       </div>
       <h3 className="font-display text-base leading-tight font-semibold">{title}</h3>
       <p className="mt-1.5 px-1 text-[13px] leading-snug">{text}</p>

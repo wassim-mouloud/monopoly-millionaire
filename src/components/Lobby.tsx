@@ -19,7 +19,7 @@ export function Lobby({ table }: { table: TableInfo }) {
   return (
     <BoxLid>
       <section className="onyx rounded-lg px-6 py-8 sm:px-10">
-        <h1 className="text-center font-display text-4xl leading-tight font-semibold text-gold-light">
+        <h1 className="text-center font-display text-4xl leading-tight font-semibold text-ivory">
           {hosting ? 'Invite your friends' : "You're at the table"}
         </h1>
         <Invitation code={table.code} />
@@ -27,13 +27,13 @@ export function Lobby({ table }: { table: TableInfo }) {
         <h2 className="mt-6 mb-1.5 font-medium">
           Players, {seats.length} of {MAX_PLAYERS}
         </h2>
-        <ul aria-live="polite" className="divide-y divide-gold/15 rounded-md border border-gold/40">
+        <ul aria-live="polite" className="divide-y divide-bone/15 rounded-md border border-bone/40">
           {seats.map((seat, index) => (
             <li key={index} className={`flex h-13 items-center gap-3 px-3 ${seat.online ? '' : 'opacity-50'}`}>
               <MoverIcon fleet={seat.fleet} tier={1} color={playerColor(index)} className="w-10 shrink-0" />
               <span className="min-w-0 flex-1 truncate font-medium">{seat.name}</span>
               <span className="flex items-center gap-1.5 text-sm text-mist">
-                {index === host && <Crown className="size-4 text-gold" aria-hidden />}
+                {index === host && <Crown className="size-4 text-bone" aria-hidden />}
                 {[index === you && 'You', index === host && 'Host', seat.computer && 'Computer', !seat.online && 'Reconnecting']
                   .filter(Boolean)
                   .join(', ')}
@@ -62,7 +62,7 @@ export function Lobby({ table }: { table: TableInfo }) {
             {enough ? 'Start game' : 'Waiting for a friend to join…'}
           </Button>
         ) : (
-          <p role="status" className="mt-6 text-center text-gold-light">
+          <p role="status" className="mt-6 text-center text-ivory">
             Waiting for {seats[host]?.name ?? 'the host'} to start the game…
           </p>
         )}
@@ -103,7 +103,7 @@ function Invitation({ code }: { code: string }) {
           readOnly
           value={link}
           onFocus={(event) => event.target.select()}
-          className="mt-1 w-full rounded-md border border-gold/60 bg-onyx-deep px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-bone/60 bg-onyx-deep px-3 py-2 text-sm"
         />
       </label>
       <div className="mt-2 flex gap-2 [&>button]:flex-1">

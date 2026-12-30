@@ -36,7 +36,7 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
         >
           <MoverIcon fleet={fleet} tier={winner.tier} color={playerColor(winner.id)} />
         </motion.div>
-        <h2 className="mt-2 font-display text-5xl leading-none font-semibold text-gold-light">
+        <h2 className="mt-2 font-display text-5xl leading-none font-semibold text-ivory">
           {winner.id === me ? 'You win!' : `${winner.name} wins`}
         </h2>
         <p className="mt-2 text-lg">
@@ -47,7 +47,7 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
       </header>
       <div className="mt-5 overflow-x-auto">
         <table className="w-full text-right text-sm sm:text-base">
-          <caption className="mb-1 text-left font-display text-xl text-gold-light">Net worth</caption>
+          <caption className="mb-1 text-left font-display text-xl text-ivory">Net worth</caption>
           <thead className="text-sm text-mist">
             <tr>
               <th scope="col" className="py-1 text-left font-normal">Player</th>
@@ -61,7 +61,7 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
             {standings.map(({ player, worth }, row) => (
               <motion.tr
                 key={player.id}
-                className={`border-t border-gold/25 ${player.id === winner.id ? 'text-gold-light' : ''}`}
+                className={`border-t border-bone/25 ${player.id === winner.id ? 'text-ivory' : ''}`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 + row * 0.12 }}

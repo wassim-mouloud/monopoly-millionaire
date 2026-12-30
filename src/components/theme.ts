@@ -24,7 +24,7 @@ export const GROUP_INK: Readonly<Record<ColorGroup, string>> = {
   BLUE: '#fffaf0',
 }
 
-export const PLAYER_COLORS = ['#ff6b4a', '#5cc8ff', '#c08cff', '#86e39a'] as const
+export const PLAYER_COLORS = ['#e3a35c', '#7db4d2', '#ad9ad4', '#94bd97'] as const
 
 export function playerColor(id: number): string {
   return PLAYER_COLORS[id] ?? PLAYER_COLORS[0]

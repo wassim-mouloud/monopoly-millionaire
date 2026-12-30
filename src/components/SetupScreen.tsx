@@ -43,14 +43,14 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
           }}
         >
           <Emblem className="mx-auto mb-3 w-32" />
-          <h1 className="text-center font-display text-5xl leading-[0.95] font-semibold text-gold-light">
+          <h1 className="text-center font-display text-5xl leading-[0.95] font-semibold text-ivory">
             <Wordmark />
           </h1>
           <p className="mt-4 text-center">
             {invitation ? "You're invited to a game with friends." : 'Be the first to hold M1,000,000 in cash.'}
           </p>
           {flat && (
-            <p role="note" className="mt-4 rounded-md border border-gold/40 bg-onyx-deep p-3 text-sm leading-snug">
+            <p role="note" className="mt-4 rounded-md border border-bone/40 bg-onyx-deep p-3 text-sm leading-snug">
               You'll get the flat board, because 3D is switched off in this browser. For the 3D table, turn on graphics
               (hardware) acceleration in the browser's System settings, then restart it.
             </p>
@@ -64,7 +64,7 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
               maxLength={14}
               autoComplete="off"
               onChange={(event) => setName(event.target.value)}
-              className="mt-1 w-full rounded-md border border-gold/60 bg-onyx-deep px-3 py-2"
+              className="mt-1 w-full rounded-md border border-bone/60 bg-onyx-deep px-3 py-2"
             />
           </label>
 
@@ -107,7 +107,7 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
                 type="button"
                 aria-pressed={fleet === option}
                 onClick={() => setFleet(option)}
-                className={`flex flex-1 flex-col rounded-md border p-3 text-left ${fleet === option ? 'border-gold-light bg-onyx-raised ring-1 ring-gold-light' : 'border-gold/40 hover:bg-onyx-raised/60'}`}
+                className={`flex flex-1 flex-col rounded-md border p-3 text-left ${fleet === option ? 'border-ivory bg-onyx-raised ring-1 ring-ivory' : 'border-bone/40 hover:bg-onyx-raised/60'}`}
               >
                 <span className="font-medium">{FLEET_LABELS[option]}</span>
                 <span className="mt-1 flex items-end gap-1.5">

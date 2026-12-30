@@ -8,10 +8,8 @@ import type { Dice as DiceValue, GameAction, GameState, PlayerId } from '../engi
 import type { Fleet } from '../store/gameStore.ts'
 import { Button } from './Button.tsx'
 import { DeckCard, FortuneFace } from './CardFace.tsx'
-import { Dice } from './Dice.tsx'
 import { DebtPanel, PanelTitle } from './ManagePanel.tsx'
 import { MoverIcon } from './MoverIcon.tsx'
-import { useViewStore } from './scene/viewStore.ts'
 import { heldCard } from './playable.ts'
 import { money, MOVER_NAMES, playerColor } from './theme.ts'
 import { TitleDeed } from './TitleDeed.tsx'
@@ -32,28 +30,15 @@ export interface StageProps {
 /** What's happening right now, and the everyday controls. Bigger decisions open in GameModals. */
 export function Stage(props: StageProps) {
   const { game, me, dispatch, setPanel } = props
-  const flat = useViewStore((view) => view.flat)
   const mine = getActivePlayer(game) === me
   if (mine && game.phase === 'DEBT') {
     return <DebtPanel game={game} me={me} dispatch={dispatch} onTrade={() => setPanel({ kind: 'TRADE' })} />
   }
 
-  // On the 3D table the dice are rolling right there, so the panel doesn't repeat them.
   const visual = visualFor(props)
-  if (!flat) {
-    return (
-      <div className={visual ? 'grid grid-cols-[150px_minmax(0,1fr)] items-center gap-4 lg:grid-cols-1 lg:gap-3' : ''}>
-        {visual && <div className="mx-auto w-full max-w-48">{visual}</div>}
-        <div>
-          <Prompt {...props} mine={mine} />
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className="grid h-full grid-cols-[minmax(140px,176px)_minmax(0,1fr)] items-center gap-4">
-      {visual ?? <Dice dice={props.dice} throws={props.throws} fast={props.fast} />}
+    <div className={visual ? 'grid grid-cols-[150px_minmax(0,1fr)] items-center gap-4 lg:grid-cols-1 lg:gap-3' : ''}>
+      {visual && <div className="mx-auto w-full max-w-48">{visual}</div>}
       <div>
         <Prompt {...props} mine={mine} />
       </div>
@@ -84,7 +69,7 @@ function visualFor({ game, me, fleets }: StageProps): ReactNode {
       <div className="flex flex-col items-center gap-1 text-center text-sm">
         <MoverIcon fleet={fleet} tier={tier} color={color} className="w-16 opacity-70" />
         <span className="text-mist">{MOVER_NAMES[fleet][tier]}</span>
-        <ArrowRight className="my-1 rotate-90 text-gold" aria-hidden />
+        <ArrowRight className="my-1 rotate-90 text-bone" aria-hidden />
         <MoverIcon fleet={fleet} tier={next} color={color} className="w-28" />
         <span className="font-medium">{MOVER_NAMES[fleet][next]}</span>
       </div>

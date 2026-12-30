@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { ExtrudeGeometry, MathUtils, PlaneGeometry, Shape, Vector2 } from 'three'
+import { ExtrudeGeometry, MathUtils, PlaneGeometry, ShaderChunk, Shape, Vector2 } from 'three'
 import type { Group, MeshStandardMaterial, Texture } from 'three'
 import { BOARD, PROPERTY_INDEXES } from '../../engine/board.ts'
 import { getCard } from '../../engine/cards.ts'
@@ -11,16 +11,24 @@ import { HOTEL_LEVEL } from '../../engine/constants.ts'
 import { getRent } from '../../engine/rules.ts'
 import type { DeckName, GameState } from '../../engine/types.ts'
 import { SPAN, tileAt, tilePoint, tileRect } from '../geometry.ts'
-import { picture } from '../pictures.ts'
 import { money, playerColor } from '../theme.ts'
-import { Enamel, Gold, Ivory, Lit, Slab, usePainted } from './materials.tsx'
+import { Enamel, Gold, Ivory, Lit, Slab, Slate, usePainted } from './materials.tsx'
 import { bounceOut, clamp01, easeInOut, easeOut, prefersStill, useAppear } from './motion.ts'
-import { boardTexture, CARD_SIZE, cardBack, cardFront, DECK_SPOTS } from './paint.tsx'
+import { boardTexture, CARD_SIZE, cardBack, cardFront, DECK_SPOTS, ownerPlate } from './paint.tsx'
 import { useViewStore } from './viewStore.ts'
+import { seatName } from '../seats.ts'
 
 const RIM = 0.17
 const THICK = 0.2
 const UNFOLD_MS = 1_500
+
+/** Picks the next sharper copy of the artwork when it's shrunk, so small print stays crisp. */
+function sharpen(shader: { fragmentShader: string }) {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <map_fragment>',
+    ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.75 )'),
+  )
+}
 
 /** One half of the folding board, its hinge along x = 0 and its face at y = 0. */
 function Half({ side, map }: { side: 1 | -1; map: Texture | null }) {
@@ -37,15 +45,15 @@ function Half({ side, map }: { side: 1 | -1; map: Texture | null }) {
         <boxGeometry args={[width, THICK, SPAN + RIM * 2]} />
         <meshStandardMaterial color="#0d0c0e" roughness={0.6} />
       </mesh>
-      {/* A brushed metal frame on the three outer edges. */}
+      {/* A charcoal frame on the three outer edges. */}
       <mesh position={[side * (SPAN / 2 + RIM / 2), -0.03, 0]} castShadow receiveShadow>
         <boxGeometry args={[RIM, 0.09, SPAN + RIM * 2]} />
-        <Gold />
+        <Slate />
       </mesh>
       {[1, -1].map((end) => (
         <mesh key={end} position={[(side * SPAN) / 4, -0.03, end * (SPAN / 2 + RIM / 2)]} castShadow receiveShadow>
           <boxGeometry args={[SPAN / 2, 0.09, RIM]} />
-          <Gold />
+          <Slate />
         </mesh>
       ))}
       <mesh geometry={face} position={[(side * SPAN) / 4, 0, 0]} receiveShadow>
@@ -53,11 +61,10 @@ function Half({ side, map }: { side: 1 | -1; map: Texture | null }) {
           key={map ? 'printed' : 'blank'}
           color={map ? '#ffffff' : '#0b0b0d'}
           map={map}
-          roughness={0.62}
-          clearcoat={0.18}
-          clearcoatRoughness={0.35}
+          onBeforeCompile={sharpen}
+          roughness={0.85}
           envMapIntensity={0.45}
-          specularIntensity={0.5}
+          specularIntensity={0.25}
         />
       </mesh>
     </group>
@@ -66,7 +73,8 @@ function Half({ side, map }: { side: 1 | -1; map: Texture | null }) {
 
 /** Folded shut until a game starts, then opens flat. */
 export function BoardModel({ open, children }: { open: boolean; children: ReactNode }) {
-  const size = innerWidth < 1_024 ? 2_048 : 4_096
+  // Enough detail for the camera to ride close; phones can't hold a larger picture.
+  const size = Math.min(innerWidth, innerHeight) < 600 ? 4_096 : 6_144
   const map = usePainted(`board-${size}`, () => boardTexture(size))
   const all = useRef<Group>(null)
   const lid = useRef<Group>(null)
@@ -141,53 +149,14 @@ export function HoveredSpace({ game }: { game: GameState }) {
     <group position={[x, 0, z]}>
       <mesh rotation={[-Math.PI / 2, 0, turn]} position={[0, 0.008, 0]}>
         <planeGeometry args={[tileRect(index).corner ? 1.58 : 0.98, 1.58]} />
-        <meshBasicMaterial color="#ffe08a" transparent opacity={0.2} depthWrite={false} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.2} depthWrite={false} />
       </mesh>
       <Html center position={[0, 0.95, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
-        <div className="rounded-md bg-onyx-deep/95 px-3 py-1.5 text-center whitespace-nowrap text-cream ring-1 ring-gold/60">
-          <span className="block font-display text-base leading-tight text-gold-light">{space.name}</span>
+        <div className="rounded-md bg-onyx-deep/95 px-3 py-1.5 text-center whitespace-nowrap text-cream ring-1 ring-bone/60">
+          <span className="block font-display text-base leading-tight text-ivory">{space.name}</span>
           {note && <span className="block text-sm leading-tight">{note}</span>}
         </div>
       </Html>
-    </group>
-  )
-}
-
-/** Four beveled bars of polished gold, standing up off the board. */
-const EMBLEM_BARS = [
-  [[4, 88], [20, 4], [40, 4], [26, 88]],
-  [[116, 88], [100, 4], [80, 4], [94, 88]],
-  [[22, 4], [40, 4], [66, 62], [56, 82]],
-  [[98, 4], [80, 4], [54, 62], [64, 82]],
-] as const
-
-export function GoldEmblem() {
-  const ref = useRef<Group>(null)
-  const bars = useMemo(
-    () =>
-      EMBLEM_BARS.map((points, n) => {
-        const shape = new Shape(points.map(([x, y]) => new Vector2((x - 60) / 36, (46 - y) / 36)))
-        return new ExtrudeGeometry(shape, {
-          // Each bar a little higher than the last, so none share a surface where they cross.
-          depth: 0.14 + n * 0.05,
-          bevelSize: 0.03,
-          bevelThickness: 0.05,
-          bevelSegments: 5,
-        }).rotateX(-Math.PI / 2)
-      }),
-    [],
-  )
-  useAppear(900, 0, (t) => {
-    ref.current?.scale.set(1, Math.max(0.001, easeOut(t)), 1)
-  })
-  if (picture('board-center')) return null
-  return (
-    <group ref={ref} position={[0, 0, -1.35]}>
-      {bars.map((bar, n) => (
-        <mesh key={n} geometry={bar} castShadow receiveShadow>
-          <Gold dull={n === 2} />
-        </mesh>
-      ))}
     </group>
   )
 }
@@ -251,7 +220,7 @@ function Hotel() {
           </mesh>
           <mesh position={[0, h / 2, 0]} castShadow>
             <boxGeometry args={[w + 0.025, 0.018, d + 0.025]} />
-            <Gold />
+            <Enamel color="#ff5566" />
           </mesh>
           {Array.from({ length: Math.round(w / 0.1) }, (_, n, count = Math.round(w / 0.1)) => (
             <mesh key={n} position={[(n - (count - 1) / 2) * 0.095, 0, d / 2 + 0.002]}>
@@ -286,11 +255,21 @@ function WaitingFortune({ present, back, phase }: { present: boolean; back: Text
   })
   return (
     <group ref={ref} position={[0.33, 0.03, 0.36]}>
-      <Slab size={[0.23, 0.025, 0.31]} top={back} bottom={back} edge="#d8b24a" />
+      <Slab size={[0.23, 0.025, 0.31]} top={back} bottom={back} edge="#cfc8b9" />
       <mesh position={[0, -0.012, 0]}>
         <boxGeometry args={[0.27, 0.008, 0.35]} />
-        <meshStandardMaterial ref={halo} color="#ffcf5e" emissive="#ffb92e" emissiveIntensity={0.6} />
+        <meshStandardMaterial ref={halo} color="#f7f0e0" emissive="#cfc5ae" emissiveIntensity={0.6} />
       </mesh>
+    </group>
+  )
+}
+
+/** The owner's name on their color, laid over the price once a property is sold. */
+function OwnerPlate({ name, color, flipped }: { name: string; color: string; flipped: boolean }) {
+  const face = usePainted(`owner-${color}-${name}`, () => ownerPlate(name, color))
+  return (
+    <group position={[0, 0.025, 0.665]} rotation={[0, flipped ? Math.PI : 0, 0]}>
+      <Slab size={[0.96, 0.05, 0.25]} top={face} edge={color} />
     </group>
   )
 }
@@ -298,6 +277,7 @@ function WaitingFortune({ present, back, phase }: { present: boolean; back: Text
 /** Everything standing on the properties: Fortune cards, owner markers, houses and hotels. */
 export function Properties({ game }: { game: GameState }) {
   const back = usePainted('back-FORTUNE', () => cardBack('FORTUNE'))
+  const spotlight = useViewStore((view) => view.spotlight)
   return PROPERTY_INDEXES.map((index, order) => {
     const property = game.properties[index]
     if (!property) return null
@@ -310,16 +290,19 @@ export function Properties({ game }: { game: GameState }) {
         </Drop>
         {property.owner !== null && (
           <Drop key={property.owner} from={1.4}>
-            <mesh position={[0, 0.035, 0.74]} castShadow>
-              <boxGeometry args={[0.88, 0.07, 0.08]} />
-              <Enamel color={playerColor(property.owner)} />
-            </mesh>
+            <OwnerPlate name={seatName(game, property.owner)} color={playerColor(property.owner)} flipped={tileRect(index).side === 'TOP'} />
           </Drop>
         )}
         {property.mortgaged && (
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]}>
             <planeGeometry args={[0.97, 1.57]} />
             <meshBasicMaterial color="#000000" transparent opacity={0.66} depthWrite={false} />
+          </mesh>
+        )}
+        {spotlight !== null && property.owner !== spotlight && (
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.062, 0]}>
+            <planeGeometry args={[1, 1.6]} />
+            <meshBasicMaterial color="#000000" transparent opacity={0.72} depthWrite={false} />
           </mesh>
         )}
         <group position={[0, 0, -0.63]}>

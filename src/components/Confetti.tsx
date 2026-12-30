@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-const COLORS = ['#d4af37', '#f3dc8c', '#fbf5e4', '#ff6b4a', '#5cc8ff', '#c08cff', '#86e39a']
+const COLORS = ['#d8d2c4', '#fbf7ee', '#fbf5e4', '#8a857a', '#ece6d9', '#ffffff']
 const PIECES = 110
 
 /** Repeatable scatter, so re-rendering never reshuffles pieces in mid-air. */

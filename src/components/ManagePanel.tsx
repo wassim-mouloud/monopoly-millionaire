@@ -11,7 +11,7 @@ import { GROUP_COLORS, money } from './theme.ts'
 export function PanelTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (
     <header className="mb-2">
-      <h2 className="font-display text-xl leading-tight text-gold-light">{children}</h2>
+      <h2 className="font-display text-xl leading-tight text-ivory">{children}</h2>
       {note && <p className="text-sm leading-snug text-mist">{note}</p>}
     </header>
   )
@@ -28,7 +28,7 @@ export function PropertyRow({ game, index, note, children }: RowProps) {
   const { group, name } = propertyAt(index)
   const { buildings } = getPropertyState(game, index)
   return (
-    <li className="flex min-h-13 items-center gap-2 border-b border-gold/15 py-1.5">
+    <li className="flex min-h-13 items-center gap-2 border-b border-bone/15 py-1.5">
       <span className="h-8 w-2 shrink-0 rounded-sm" style={{ backgroundColor: GROUP_COLORS[group] }} />
       <span className="min-w-0 flex-1 text-sm leading-tight">
         <span className="flex items-center gap-2">

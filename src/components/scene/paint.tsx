@@ -1,4 +1,4 @@
-import { CarFront, CircleHelp, Gem, Grid2x2X, Siren } from 'lucide-react'
+import { CarFront, Grid2x2X } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -9,16 +9,19 @@ import { BOARD } from '../../engine/board.ts'
 import type { BillStack } from '../../engine/money.ts'
 import type { DeckName, PropertySpace, Space } from '../../engine/types.ts'
 import { INKS } from '../Bill.tsx'
+import { ChanceRing } from '../ChanceMark.tsx'
+import { Diamond, DIAMOND_SHAPE } from '../Diamond.tsx'
 import { Emblem } from '../Emblem.tsx'
-import { SPAN, tilePoint, tileRect } from '../geometry.ts'
+import { Officer } from '../Officer.tsx'
+import { DIAMOND_Z, SPAN, tilePoint, tileRect } from '../geometry.ts'
 import { picture, slotFor } from '../pictures.ts'
 import { PropertyArt } from '../PropertyArt.tsx'
 import { GROUP_COLORS, money } from '../theme.ts'
 
 /* Everything printed on the board, cards and money is painted here, once, as textures. */
 
-const GOLD = '#d4af37'
-const PALE_GOLD = '#f3dc8c'
+const BONE = '#cfc8b9'
+const IVORY = '#f1e9da'
 const CREAM = '#fbf5e3'
 const INK = '#17150f'
 const DISPLAY = '"Bodoni Moda Variable", Didot, serif'
@@ -100,9 +103,9 @@ function write(ctx: Ctx, text: string, x: number, y: number, width: number, size
   lines.forEach((line, n) => ctx.fillText(line, x, y + (n - (lines.length - 1) / 2) * size * 1.08))
 }
 
-const goldSheen = (ctx: Ctx, w: number, h: number) => {
+const satinSheen = (ctx: Ctx, w: number, h: number) => {
   const sheen = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2)
-  for (const [at, color] of [[0, '#f7e29a'], [0.35, '#d4af37'], [0.6, '#f3dc8c'], [1, '#a87c1c']] as const) {
+  for (const [at, color] of [[0, '#f1ebde'], [1, '#e2dac9']] as const) {
     sheen.addColorStop(at, color)
   }
   return sheen
@@ -111,14 +114,11 @@ const goldSheen = (ctx: Ctx, w: number, h: number) => {
 const ICONS = {
   JAIL: Grid2x2X,
   FREE_PARKING: CarFront,
-  GO_TO_JAIL: Siren,
-  CHANCE: CircleHelp,
-  LIFESTYLE: Gem,
 } as const
 
 const icon = (name: keyof typeof ICONS, color: string) => {
   const Icon = ICONS[name]
-  return drawn(<Icon color={color} strokeWidth={1.6} />, 256, 256)
+  return drawn(<Icon color={color} strokeWidth={1.6} />, 640, 640)
 }
 
 const fontsReady = () =>
@@ -126,21 +126,51 @@ const fontsReady = () =>
 
 /** `u` is one tile in pixels; the origin is the middle of the tile and the rim is down. */
 async function paintProperty(ctx: Ctx, u: number, index: number, space: PropertySpace): Promise<() => void> {
-  const art = (await photo(slotFor.property(space.name))) ?? (await drawn(<PropertyArt index={index} />, 1_000, 700))
+  const art = (await photo(slotFor.property(space.name))) ?? (await drawn(<PropertyArt index={index} />, 1_200, 840))
+  // A name on two lines is set a little smaller, to clear the lines around it.
+  ctx.font = `500 ${0.145 * u}px ${SANS}`
+  const long = ctx.measureText(space.name).width > 0.94 * u
+  // Along the top the words and picture are turned over, so nothing reads upside down.
+  const upright = (y: number, draw: () => void) => {
+    ctx.save()
+    ctx.translate(0, y * u)
+    if (tileRect(index).side === 'TOP') ctx.rotate(Math.PI)
+    draw()
+    ctx.restore()
+  }
   return () => {
     ctx.fillStyle = '#141417'
     ctx.fillRect(-u / 2, -0.8 * u, u, 1.6 * u)
     ctx.fillStyle = GROUP_COLORS[space.group]
     ctx.fillRect(-u / 2, -0.8 * u, u, 0.34 * u)
-    ctx.fillStyle = GOLD
+    ctx.fillStyle = BONE
     ctx.fillRect(-u / 2, -0.46 * u, u, 0.012 * u)
-    write(ctx, space.name, 0, -0.31 * u, 0.94 * u, 0.13 * u, `500 $ ${SANS}`, CREAM)
-    cover(ctx, art, -u / 2, -0.16 * u, u, 0.7 * u)
-    ctx.fillStyle = GOLD
+    upright(-0.31, () => write(ctx, space.name, 0, 0, 0.94 * u, (long ? 0.122 : 0.145) * u, `500 $ ${SANS}`, CREAM))
+    upright(0.19, () => cover(ctx, art, -u / 2, -0.35 * u, u, 0.7 * u))
+    ctx.fillStyle = BONE
     ctx.fillRect(-u / 2, -0.166 * u, u, 0.012 * u)
     ctx.fillRect(-u / 2, 0.534 * u, u, 0.012 * u)
-    write(ctx, money(space.price), 0, 0.63 * u, u, 0.135 * u, `500 $ ${SANS}`, PALE_GOLD)
+    upright(0.67, () => write(ctx, money(space.price), 0, 0, u, 0.16 * u, `500 $ ${SANS}`, IVORY))
   }
+}
+
+/** Draws an image centered on a point, keeping its shape. */
+function place(ctx: Ctx, image: HTMLImageElement, x: number, y: number, width: number) {
+  const height = (width * image.height) / image.width
+  ctx.drawImage(image, x - width / 2, y - height / 2, width, height)
+}
+
+/** The engraved question mark of the Chance spaces and cards; `size` is the height of its letters. */
+function question(ctx: Ctx, x: number, y: number, size: number) {
+  const light = ctx.createLinearGradient(x - size * 0.2, y - size * 0.4, x + size * 0.2, y + size * 0.4)
+  light.addColorStop(0, '#ffffff')
+  light.addColorStop(0.55, '#eee5d4')
+  light.addColorStop(1, '#a8a193')
+  ctx.font = `600 ${size}px ${DISPLAY}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = light
+  ctx.fillText('?', x, y + size * 0.35)
 }
 
 async function paintSpecial(ctx: Ctx, u: number, space: Exclude<Space, PropertySpace>): Promise<() => void> {
@@ -150,7 +180,7 @@ async function paintSpecial(ctx: Ctx, u: number, space: Exclude<Space, PropertyS
   if (own) return () => cover(ctx, own, -w / 2, -h / 2, w, h)
   if (space.kind === 'GO') {
     return () => {
-      ctx.fillStyle = goldSheen(ctx, w, h)
+      ctx.fillStyle = satinSheen(ctx, w, h)
       ctx.fillRect(-w / 2, -h / 2, w, h)
       write(ctx, 'Collect your salary', 0, -0.56 * u, 1.5 * u, 0.13 * u, `500 $ ${SANS}`, INK)
       write(ctx, 'GO', 0, -0.08 * u, w, 0.78 * u, `700 $ ${DISPLAY}`, INK)
@@ -165,21 +195,23 @@ async function paintSpecial(ctx: Ctx, u: number, space: Exclude<Space, PropertyS
       ctx.stroke()
     }
   }
-  const image = await icon(space.kind === 'CARD' ? space.deck : space.kind, GOLD)
-  const size = (space.kind === 'CARD' ? 0.62 : 0.72) * u
+  const officer = space.kind === 'GO_TO_JAIL'
+  const image = space.kind === 'GO_TO_JAIL' ? await drawn(<Officer />, 900, 900) : space.kind === 'CARD' ? await drawn(space.deck === 'CHANCE' ? <ChanceRing /> : <Diamond />, 800, space.deck === 'CHANCE' ? 800 : 800 / DIAMOND_SHAPE) : await icon(space.kind, BONE)
+  const size = (officer ? 1.14 : space.kind === 'CARD' ? 0.8 : 0.72) * u
   return () => {
     const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, h * 0.7)
-    glow.addColorStop(0, '#26241d')
+    glow.addColorStop(0, '#1a1a1b')
     glow.addColorStop(1, '#08080a')
     ctx.fillStyle = glow
     ctx.fillRect(-w / 2, -h / 2, w, h)
-    ctx.drawImage(image, -size / 2, -0.2 * u - size / 2, size, size)
+    place(ctx, image, 0, (officer ? -0.14 : -0.2) * u, size)
+    if (space.kind === 'CARD' && space.deck === 'CHANCE') question(ctx, 0, -0.2 * u, 0.6 * size)
     const label = space.kind === 'JAIL' ? 'Jail / Just Visiting' : space.name
-    write(ctx, label, 0, 0.42 * u, w * 0.9, 0.15 * u, `500 $ ${SANS}`, CREAM)
+    write(ctx, label, 0, (officer ? 0.61 : 0.42) * u, w * 0.9, 0.15 * u, `500 $ ${SANS}`, CREAM)
   }
 }
 
-/** Where the two decks lie, and where the big M stands. */
+/** Where the two decks lie, and where the diamond is printed. */
 export const DECK_SPOTS: Record<DeckName, { x: number; z: number; turn: number }> = {
   CHANCE: { x: -2.35, z: 1.35, turn: 0.35 },
   LIFESTYLE: { x: 2.35, z: 1.35, turn: -0.35 },
@@ -200,32 +232,18 @@ export async function boardTexture(size: number): Promise<Texture> {
     ctx.save()
     ctx.translate(size / 2, size / 2)
     const glow = ctx.createRadialGradient(0, -0.6 * u, 0, 0, 0, 4.6 * u)
-    glow.addColorStop(0, '#2d2818')
-    glow.addColorStop(0.55, '#131215')
+    glow.addColorStop(0, '#1c1c1c')
+    glow.addColorStop(0.55, '#101011')
     glow.addColorStop(1, '#070708')
     ctx.fillStyle = glow
     ctx.fillRect(-3.5 * u, -3.5 * u, 7 * u, 7 * u)
-    // Fine rays fanning out from the M.
-    ctx.strokeStyle = 'rgb(212 175 55 / 0.13)'
-    ctx.lineWidth = 0.012 * u
-    ctx.beginPath()
-    ctx.rect(-3.3 * u, -3.3 * u, 6.6 * u, 6.6 * u)
-    ctx.save()
-    ctx.clip()
-    ctx.beginPath()
-    for (let n = 0; n < 72; n++) {
-      const angle = (n / 72) * Math.PI * 2
-      ctx.moveTo(Math.cos(angle) * 1.9 * u, -1.2 * u + Math.sin(angle) * 1.9 * u)
-      ctx.lineTo(Math.cos(angle) * 7 * u, -1.2 * u + Math.sin(angle) * 7 * u)
-    }
-    ctx.stroke()
-    ctx.restore()
-    ctx.strokeStyle = GOLD
+    ctx.strokeStyle = BONE
     ctx.lineWidth = 0.03 * u
     ctx.strokeRect(-3.3 * u, -3.3 * u, 6.6 * u, 6.6 * u)
-    ctx.lineWidth = 0.01 * u
-    ctx.strokeRect(-3.2 * u, -3.2 * u, 6.4 * u, 6.4 * u)
-    write(ctx, `${BRAND.first} ${BRAND.second}`, 0, 0.42 * u, 6 * u, 0.62 * u, `italic 500 $ ${DISPLAY}`, PALE_GOLD)
+    ctx.lineWidth = 0.012 * u
+    const stone = await drawn(<Diamond />, 1_856, 1_600)
+    place(ctx, stone, 0, (DIAMOND_Z + 0.2) * u, 2.75 * u)
+    write(ctx, `${BRAND.first} ${BRAND.second}`, 0, 0.95 * u, 6 * u, 0.56 * u, `italic 500 $ ${DISPLAY}`, IVORY)
     for (const { x, z, turn } of Object.values(DECK_SPOTS)) {
       ctx.save()
       ctx.translate(x * u, z * u)
@@ -250,12 +268,31 @@ export async function boardTexture(size: number): Promise<Texture> {
     ctx.beginPath()
     ctx.rect(-w / 2, -0.8 * u, w, 1.6 * u)
     ctx.clip()
+    // Corners and the top row's card spaces are turned to read from the near side too.
+    const { corner, side } = tileRect(index)
+    const over = BOARD[index]?.kind !== 'PROPERTY' && (corner || side === 'TOP')
+    if (over) ctx.rotate(turn)
     paint()
-    ctx.strokeStyle = GOLD
+    if (over) ctx.rotate(-turn)
+    ctx.strokeStyle = BONE
     ctx.lineWidth = 0.035 * u
     ctx.strokeRect(-w / 2, -0.8 * u, w, 1.6 * u)
     ctx.restore()
   })
+  return toTexture(element)
+}
+
+/** A strip in the owner's color with their name, as large as fits. */
+export async function ownerPlate(name: string, color: string): Promise<Texture> {
+  await fontsReady()
+  const [element, ctx] = canvas(384, 100)
+  ctx.fillStyle = color
+  ctx.fillRect(0, 0, 384, 100)
+  ctx.fillStyle = INK
+  ctx.font = `600 72px ${SANS}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(name, 192, 54, 360)
   return toTexture(element)
 }
 
@@ -270,10 +307,10 @@ export async function cardBack(kind: DeckName | 'FORTUNE'): Promise<Texture> {
     cover(ctx, own, 0, 0, CARD_W, CARD_H)
     return toTexture(element)
   }
-  const mark = kind === 'FORTUNE' ? await drawn(<Emblem />, 480, 368) : await icon(kind, PALE_GOLD)
+  const mark = kind === 'FORTUNE' ? await drawn(<Emblem />, 480, 368) : await drawn(<Diamond />, 580, 500)
   ctx.fillStyle = '#0a0a0c'
   ctx.fillRect(0, 0, CARD_W, CARD_H)
-  ctx.strokeStyle = 'rgb(212 175 55 / 0.22)'
+  ctx.strokeStyle = 'rgb(241 233 218 / 0.14)'
   ctx.lineWidth = 3
   ctx.beginPath()
   for (let n = -CARD_H; n < CARD_W; n += 26) {
@@ -281,7 +318,7 @@ export async function cardBack(kind: DeckName | 'FORTUNE'): Promise<Texture> {
     ctx.lineTo(n + CARD_H, CARD_H)
   }
   ctx.stroke()
-  ctx.strokeStyle = GOLD
+  ctx.strokeStyle = BONE
   ctx.lineWidth = 12
   ctx.strokeRect(24, 24, CARD_W - 48, CARD_H - 48)
   ctx.fillStyle = '#0a0a0c'
@@ -290,11 +327,10 @@ export async function cardBack(kind: DeckName | 'FORTUNE'): Promise<Texture> {
   ctx.fill()
   ctx.lineWidth = 5
   ctx.stroke()
-  const w = 210
-  const h = (w * mark.height) / mark.width
-  ctx.drawImage(mark, (CARD_W - w) / 2, 310 - h / 2, w, h)
+  if (kind === 'CHANCE') question(ctx, CARD_W / 2, 310, 250)
+  else place(ctx, mark, CARD_W / 2, 310, kind === 'LIFESTYLE' ? 250 : 210)
   const label = { FORTUNE: 'Fortune', CHANCE: 'Chance', LIFESTYLE: 'Lifestyle' }[kind]
-  write(ctx, label, CARD_W / 2, 570, CARD_W, 74, `600 $ ${DISPLAY}`, PALE_GOLD)
+  write(ctx, label, CARD_W / 2, 570, CARD_W, 74, `600 $ ${DISPLAY}`, IVORY)
   return toTexture(element)
 }
 
@@ -308,7 +344,7 @@ export async function cardFront(title: string, text: string): Promise<Texture> {
   }
   ctx.fillStyle = CREAM
   ctx.fillRect(0, 0, CARD_W, CARD_H)
-  ctx.strokeStyle = '#8c6d1a'
+  ctx.strokeStyle = '#8a857a'
   ctx.lineWidth = 6
   ctx.strokeRect(24, 24, CARD_W - 48, CARD_H - 48)
   write(ctx, title, CARD_W / 2, 170, 400, 62, `700 $ ${DISPLAY}`, INK)
@@ -316,7 +352,8 @@ export async function cardFront(title: string, text: string): Promise<Texture> {
   return toTexture(element)
 }
 
-export async function billTexture(value: BillStack['value']): Promise<Texture> {
+/** `portrait` names a photo to print in the middle in place of the M. */
+export async function billTexture(value: BillStack['value'], portrait?: string): Promise<Texture> {
   await fontsReady()
   const [w, h] = [512, 256]
   const own = await photo(slotFor.bill(value))
@@ -326,7 +363,7 @@ export async function billTexture(value: BillStack['value']): Promise<Texture> {
     return toTexture(element)
   }
   const { paper, ink } = INKS[value]
-  const emblem = await drawn(<Emblem />, 240, 184)
+  const emblem = await drawn(<Emblem dark />, 240, 184)
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, w, h)
   ctx.strokeStyle = ink
@@ -343,7 +380,17 @@ export async function billTexture(value: BillStack['value']): Promise<Texture> {
   ctx.arc(w / 2, h / 2, 58, 0, Math.PI * 2)
   ctx.fill()
   ctx.stroke()
-  ctx.drawImage(emblem, w / 2 - 39, h / 2 - 30, 78, 60)
+  const face = portrait ? await photo(portrait) : null
+  if (face) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(w / 2, h / 2, 74, 0, Math.PI * 2)
+    ctx.clip()
+    cover(ctx, face, w / 2 - 74, h / 2 - 74, 148, 148)
+    ctx.restore()
+  } else {
+    ctx.drawImage(emblem, w / 2 - 39, h / 2 - 30, 78, 60)
+  }
   const label = String(value / 1_000)
   write(ctx, label, 72, 60, 200, 62, `700 $ ${DISPLAY}`, ink)
   write(ctx, label, w - 72, h - 56, 200, 62, `700 $ ${DISPLAY}`, ink)

@@ -4,14 +4,16 @@ import { useEffect, useRef } from 'react'
 import type { ComponentRef } from 'react'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 import type { GameState } from '../../engine/types.ts'
-import { SPAN, tilePoint } from '../geometry.ts'
+import { sideWidth, SPAN, tilePoint } from '../geometry.ts'
 import { spots } from './Pieces.tsx'
 import { prefersStill } from './motion.ts'
 import { useViewStore } from './viewStore.ts'
 
 export const FOV = 32
-/** Width of the two side panels with their margins, on a wide screen. */
-const PANELS = 2 * 344
+/** Nearly straight down: every space is readable, and the pieces still stand up. */
+const TILT = MathUtils.degToRad(83)
+/** Half the board with its frame and a sliver of room. */
+const HALF = SPAN / 2 + 0.2
 const WIDE = 1_024
 
 const goal = new Vector3()
@@ -34,18 +36,14 @@ export function CameraRig({ game }: { game: GameState | null }) {
   useFrame(({ camera: lens, clock }, delta) => {
     if (steering.current || !(lens instanceof PerspectiveCamera)) return
     const still = prefersStill()
-    const across = 2 * Math.tan(MathUtils.degToRad(FOV / 2))
-    const aspect = (wide ? Math.max(320, width - PANELS) : width) / height
+    const reach = Math.tan(MathUtils.degToRad(FOV / 2))
+    const aspect = (wide ? Math.max(320, width - 2 * sideWidth(width, height)) : width) / height
     let speed = 2.4
 
     if (!game) {
       const swing = still ? 0 : Math.sin(clock.elapsedTime * 0.2) * 0.22
       goal.set(Math.sin(swing) * 16, 10.5, Math.cos(swing) * 16)
       aim.set(0, 0, 0.4)
-    } else if (camera === 'TOP') {
-      const fit = (SPAN + 0.7) / across
-      goal.set(0, Math.max(fit, fit / aspect), 0.02)
-      aim.set(0, 0, 0)
     } else if (camera === 'CHASE') {
       const player = game.players[game.currentPlayer]
       const at = spots.get(game.currentPlayer)
@@ -56,14 +54,14 @@ export function CameraRig({ game }: { game: GameState | null }) {
       aim.set(at.x * 0.82, 0.2, at.z * 0.82)
       speed = 3
     } else {
-      const tilt = MathUtils.degToRad(56)
-      const fit = Math.max(18.4, 3.1 + (SPAN + 0.6) / (across * aspect))
-      const moving = game.phase === 'MOVING' || game.phase === 'ROLLING'
-      const at = game.phase === 'MOVING' ? spots.get(game.currentPlayer) : undefined
-      const near = fit * (moving && !still ? 0.94 : 1)
-      aim.set(0, 0, -0.1)
-      if (at && !still) aim.set(at.x * 0.1, 0, at.z * 0.1)
-      goal.set(aim.x, Math.sin(tilt) * near, aim.z + Math.cos(tilt) * near)
+      // The near edge looks larger, so the aim moves up until both edges touch the screen's.
+      const up = Math.sin(TILT)
+      const back = Math.cos(TILT)
+      const shift = (HALF * back * reach) / up
+      const near = HALF - shift
+      const far = Math.max((near * (up + back * reach)) / reach, HALF / (reach * aspect) + near * back)
+      aim.set(0, 0, shift)
+      goal.set(0, up * far, shift + back * far)
     }
 
     const pull = still ? 1 : 1 - Math.exp(-speed * Math.min(delta, 0.05))

@@ -41,7 +41,7 @@ export function BuildDrawer({ game, me, dispatch }: Props) {
           )}
           {looseMortgages.length > 0 && (
             <section className="mt-5">
-              <h3 className="font-display text-lg text-gold-light">Mortgaged deeds</h3>
+              <h3 className="font-display text-lg text-ivory">Mortgaged deeds</h3>
               <ul>
                 {looseMortgages.map((index) => (
                   <Row key={index} game={game} me={me} dispatch={dispatch} index={index} />
@@ -70,7 +70,7 @@ function ColorSet({ game, me, dispatch, group }: Props & { group: number[] }) {
     round.length === group.length ? `Add a ${noun} to all ${group.length}` : `Even up with ${round.length} more`
 
   return (
-    <section className="mb-5 overflow-hidden rounded-lg bg-onyx-deep/60 ring-1 ring-gold/30">
+    <section className="mb-5 overflow-hidden rounded-lg bg-onyx-deep/60 ring-1 ring-bone/30">
       <span className="block h-2.5" style={{ backgroundColor: GROUP_COLORS[color] }} />
       <div className="px-3 pb-3">
         <ul>

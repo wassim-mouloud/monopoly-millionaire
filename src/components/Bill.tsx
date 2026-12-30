@@ -1,6 +1,7 @@
 import type { BillStack } from '../engine/money.ts'
 import { Emblem } from './Emblem.tsx'
 import { picture, slotFor } from './pictures.ts'
+import { useViewStore } from './scene/viewStore.ts'
 import { money } from './theme.ts'
 
 /** Paper and ink for each bill. */
@@ -17,6 +18,8 @@ export const INKS: Record<BillStack['value'], { paper: string; ink: string }> = 
 const PETALS = Array.from({ length: 9 }, (_, n) => n * 20)
 
 export function Bill({ value }: { value: BillStack['value'] }) {
+  const banker = useViewStore((view) => view.banker)
+  const portrait = banker ? picture('troll') : undefined
   const photo = picture(slotFor.bill(value))
   if (photo) return <img src={photo} alt="" className="block aspect-[2/1] w-full rounded-[2px] object-cover" />
   const { paper, ink } = INKS[value]
@@ -35,7 +38,11 @@ export function Bill({ value }: { value: BillStack['value'] }) {
           <text x="91" y="42" textAnchor="end">{label}</text>
         </g>
       </svg>
-      <Emblem className="absolute top-1/2 left-1/2 w-[15%] -translate-1/2" />
+      {portrait ? (
+        <img src={portrait} alt="" className="absolute top-1/2 left-1/2 aspect-square w-[27%] -translate-1/2 rounded-full object-cover" />
+      ) : (
+        <Emblem dark className="absolute top-1/2 left-1/2 w-[15%] -translate-1/2" />
+      )}
     </span>
   )
 }
@@ -53,7 +60,7 @@ export function BillPile({ value, count }: BillStack) {
     >
       <span aria-hidden className="relative block" style={{ paddingTop: VISIBLE * 2 }}>
         {count === 0 ? (
-          <span className="block aspect-[2/1] rounded-[2px] border border-dashed border-gold/35" />
+          <span className="block aspect-[2/1] rounded-[2px] border border-dashed border-bone/35" />
         ) : (
           Array.from({ length: shown }, (_, n) => (
             <span

@@ -1,12 +1,17 @@
-import { ArrowLeft, CarFront, CircleHelp, Gem, Grid2x2X, Siren } from 'lucide-react'
+import { ArrowLeft, CarFront, Grid2x2X } from 'lucide-react'
 import { BOARD } from '../engine/board.ts'
 import type { GameState, PropertySpace, Space } from '../engine/types.ts'
 import { Buildings } from './Buildings.tsx'
+import { ChanceMark } from './ChanceMark.tsx'
+import { Diamond } from './Diamond.tsx'
 import { FortuneBadge } from './FortuneBadge.tsx'
+import { Officer } from './Officer.tsx'
 import { picture, slotFor } from './pictures.ts'
 import { PropertyArt } from './PropertyArt.tsx'
 import type { Side } from './geometry.ts'
 import { tileRect } from './geometry.ts'
+import { useViewStore } from './scene/viewStore.ts'
+import { seatName } from './seats.ts'
 import { GROUP_COLORS, money, playerColor } from './theme.ts'
 
 /** Flex direction that keeps the color bar on the edge facing the table's center. */
@@ -19,10 +24,10 @@ const LAYOUT: Record<Side, string> = {
 
 /** The owner's marker runs along the outer edge. */
 const OWNER_EDGE: Record<Side, string> = {
-  BOTTOM: 'inset-x-0 bottom-0 h-[5%]',
-  TOP: 'inset-x-0 top-0 h-[5%]',
-  LEFT: 'inset-y-0 left-0 w-[5%]',
-  RIGHT: 'inset-y-0 right-0 w-[5%]',
+  BOTTOM: 'inset-x-0 bottom-0 h-[12%]',
+  TOP: 'inset-x-0 top-0 h-[12%]',
+  LEFT: 'inset-y-0 left-0 w-[12%]',
+  RIGHT: 'inset-y-0 right-0 w-[12%]',
 }
 
 interface Props {
@@ -35,7 +40,7 @@ export function Tile({ game, index, onInspect }: Props) {
   const space = BOARD[index] as Space
   const { left, top, width, height } = tileRect(index)
   const box = {
-    className: 'absolute overflow-hidden bg-onyx-raised/80 text-cream outline-1 -outline-offset-[0.5px] outline-gold/55',
+    className: 'absolute overflow-hidden bg-onyx-raised/80 text-cream outline-1 -outline-offset-[0.5px] outline-bone/55',
     style: { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` },
   }
   if (space.kind !== 'PROPERTY') {
@@ -67,10 +72,11 @@ export function describe(game: GameState, index: number, space: PropertySpace): 
 
 function PropertyFace({ game, index, space }: { game: GameState; index: number; space: PropertySpace }) {
   const { side } = tileRect(index)
+  const spotlight = useViewStore((view) => view.spotlight)
   const property = game.properties[index]
   const upright = side === 'BOTTOM' || side === 'TOP'
   return (
-    <span className={`flex h-full w-full ${LAYOUT[side]} ${property?.mortgaged ? 'opacity-45' : ''}`}>
+    <span className={`flex h-full w-full ${LAYOUT[side]} ${spotlight !== null && property?.owner !== spotlight ? 'opacity-20' : property?.mortgaged ? 'opacity-45' : ''}`}>
       <span
         className={`flex shrink-0 items-center justify-center shadow-[inset_0_1px_2px_rgb(255_255_255/0.45),0_0_3px_rgb(0_0_0/0.6)] ${upright ? 'h-[21%] w-full' : 'h-full w-[21%]'}`}
         style={{ backgroundColor: GROUP_COLORS[space.group] }}
@@ -81,10 +87,10 @@ function PropertyFace({ game, index, space }: { game: GameState; index: number; 
         />
       </span>
       <span
-        className={`flex min-h-0 min-w-0 flex-1 items-center justify-between px-[4%] ${upright ? (side === 'TOP' ? 'flex-col-reverse pt-[11%] pb-[5%]' : 'flex-col pt-[5%] pb-[11%]') : side === 'LEFT' ? 'flex-row-reverse' : 'flex-row'}`}
+        className={`flex min-h-0 min-w-0 flex-1 items-center justify-between px-[4%] ${upright ? (side === 'TOP' ? 'flex-col-reverse pt-[22%] pb-[5%]' : 'flex-col pt-[5%] pb-[22%]') : side === 'LEFT' ? 'flex-row-reverse pl-[13%]' : 'flex-row pr-[13%]'}`}
       >
         <span
-          className={`hidden min-w-0 flex-col text-[1.28cqw] leading-[1.05] font-medium @min-[560px]:flex ${upright ? 'items-center text-center' : `w-[57%] shrink-0 px-[3%] ${side === 'LEFT' ? 'items-end text-right' : 'items-start'}`}`}
+          className={`hidden min-w-0 flex-col text-[1.28cqw] leading-[1.05] font-medium @min-[560px]:flex ${upright ? 'items-center text-center' : `w-[64%] shrink-0 px-[3%] ${side === 'LEFT' ? 'items-end text-right' : 'items-start'}`}`}
         >
           {space.name}
           {!upright && <Price space={space} />}
@@ -99,9 +105,11 @@ function PropertyFace({ game, index, space }: { game: GameState; index: number; 
       </span>
       {property?.owner != null && (
         <span
-          className={`absolute ${OWNER_EDGE[side]}`}
+          className={`absolute grid place-items-center overflow-hidden text-[1.3cqw] leading-none font-semibold whitespace-nowrap text-ink ${OWNER_EDGE[side]}`}
           style={{ backgroundColor: playerColor(property.owner) }}
-        />
+        >
+          <span className={`hidden @min-[560px]:block ${upright ? '' : `[writing-mode:vertical-rl] ${side === 'LEFT' ? 'rotate-180' : ''}`}`}>{seatName(game, property.owner)}</span>
+        </span>
       )}
     </span>
   )
@@ -109,7 +117,7 @@ function PropertyFace({ game, index, space }: { game: GameState; index: number; 
 
 function Price({ space }: { space: PropertySpace }) {
   return (
-    <span className="hidden text-[1.25cqw] leading-tight text-gold-light @min-[560px]:block">
+    <span className="hidden text-[1.25cqw] leading-tight text-ivory @min-[560px]:block">
       {money(space.price)}
     </span>
   )
@@ -118,14 +126,14 @@ function Price({ space }: { space: PropertySpace }) {
 const LABEL = 'hidden text-center text-[1.2cqw] leading-[1.05] font-medium @min-[560px]:block'
 
 function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
-  const icon = 'h-auto w-[3.6cqw] shrink-0 text-gold'
+  const icon = 'h-auto w-[3.6cqw] shrink-0 text-bone'
   const face = 'flex h-full w-full flex-col items-center justify-center gap-[5%] p-[4%]'
   const photo = picture(slotFor.space(space))
   if (photo) return <img src={photo} alt={space.name} className="size-full object-cover" />
   switch (space.kind) {
     case 'GO':
       return (
-        <div className={`${face} brushed-gold text-ink`}>
+        <div className={`${face} satin text-ink`}>
           <span className="text-[1.15cqw] leading-none font-medium">M150k · 200k · 250k</span>
           <span className="font-display text-[5.6cqw] leading-none font-bold">GO</span>
           <ArrowLeft className="h-auto w-[4.5cqw]" strokeWidth={2.5} aria-hidden />
@@ -148,7 +156,7 @@ function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
     case 'GO_TO_JAIL':
       return (
         <div className={face}>
-          <Siren className={icon} aria-hidden />
+          <Officer className="min-h-0 w-[72%] flex-1" />
           <span className={LABEL}>Go To Jail</span>
         </div>
       )
@@ -156,9 +164,9 @@ function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
       return (
         <div className={`${face} bg-onyx-deep`}>
           {space.deck === 'CHANCE' ? (
-            <CircleHelp className={icon} aria-hidden />
+            <ChanceMark ring className="h-auto w-[5.8cqw] shrink-0" />
           ) : (
-            <Gem className={icon} aria-hidden />
+            <Diamond className="h-auto w-[6.2cqw] shrink-0" />
           )}
           <span className={LABEL}>{space.name}</span>
         </div>

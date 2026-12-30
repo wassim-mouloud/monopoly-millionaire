@@ -7,13 +7,15 @@ import { RoundedBox } from '@react-three/drei'
 import type { BillStack } from '../../engine/money.ts'
 import type { Dice, GameState, Player } from '../../engine/types.ts'
 import type { Fleet } from '../../store/gameStore.ts'
-import { pathBetween, tilePoint, tileRect } from '../geometry.ts'
+import { BANK_SPOTS, pathBetween, tilePoint, tileRect } from '../geometry.ts'
+import { picture } from '../pictures.ts'
 import { playerColor } from '../theme.ts'
 import { DICE_MS, moveDuration, pace } from '../timing.ts'
 import { Gold, Slab, usePainted } from './materials.tsx'
 import { bounceOut, clamp01, cubeLift, DIE_FACES, dieRest, easeInOut, easeOut, prefersStill, useAppear } from './motion.ts'
 import { BASE_RADIUS, MoverModel } from './MoverModel.tsx'
 import { billTexture } from './paint.tsx'
+import { useViewStore } from './viewStore.ts'
 
 /** Where each mover is right now, shared with the camera and the flying cash. */
 export const spots = new Map<number, Vector3>()
@@ -277,38 +279,28 @@ function Die({ n, value, throws, fast, thrower }: { n: 0 | 1; value: number; thr
   )
 }
 
-/** The bank's tray, behind the board. */
-const BANK = new Vector3(0, 0.2, -6.6)
-const PILES: { value: BillStack['value']; height: number }[] = [
-  { value: 1_000, height: 0.3 },
-  { value: 5_000, height: 0.38 },
-  { value: 10_000, height: 0.44 },
-  { value: 20_000, height: 0.36 },
-  { value: 50_000, height: 0.42 },
-  { value: 100_000, height: 0.3 },
-]
+/** The bank's money comes from the middle of the board. */
+const BANK = new Vector3(0, 0.2, -2.4)
+const BILL_VALUES: BillStack['value'][] = [1_000, 5_000, 10_000, 20_000, 50_000, 100_000]
 
+/** Six piles of money around the diamond. */
 export function Bank() {
-  return (
-    <group position={[0, -0.22, BANK.z]}>
-      <RoundedBox args={[7, 0.12, 1.1]} radius={0.04} position={[0, 0.05, 0]} castShadow receiveShadow>
-        <meshPhysicalMaterial color="#121114" roughness={0.35} clearcoat={0.8} />
-      </RoundedBox>
-      <mesh position={[0, 0.1, 0.55]} castShadow>
-        <boxGeometry args={[7, 0.06, 0.04]} />
-        <Gold />
-      </mesh>
-      {PILES.map((pile, n) => (
-        <group key={pile.value} position={[(n - 2.5) * 1.12, 0.11 + pile.height / 2, 0]} rotation={[0, Math.sin(n * 5) * 0.05, 0]}>
-          <BillSlab value={pile.value} height={pile.height} width={0.98} />
-        </group>
-      ))}
-    </group>
-  )
+  return BANK_SPOTS.map(({ value, x, z, turn }, n) => {
+    const height = 0.3 + ((n * 5) % 3) * 0.06
+    return (
+      <group key={value} position={[x, 0.005 + height / 2, z]} rotation={[0, turn, 0]}>
+        <BillSlab value={value} height={height} width={1.2} />
+      </group>
+    )
+  })
 }
 
 function BillSlab({ value, height, width }: { value: BillStack['value']; height: number; width: number }) {
-  const texture = usePainted(`bill-${value}`, () => billTexture(value))
+  const joking = useViewStore((view) => view.banker)
+  const plain = usePainted(`bill-${value}`, () => billTexture(value))
+  // Painted ahead of time, so the money changes in an instant.
+  const portrait = usePainted(picture('troll') ? `troll-${value}` : null, () => billTexture(value, 'troll'))
+  const texture = (joking && portrait) || plain
   return <Slab size={[width, height, width / 2]} top={texture} bottom={texture} edge="#ddd3b6" />
 }
 
@@ -335,7 +327,7 @@ export function FlyingCash({ game }: { game: GameState }) {
     const payers = changes.filter(({ by }) => by < 0)
     const earners = changes.filter(({ by }) => by > 0)
     if (payers.length + earners.length === 0 || prefersStill()) return
-    const bill = (amount: number) => PILES.findLast(({ value }) => value <= Math.max(1_000, Math.abs(amount) / 2))?.value ?? 1_000
+    const bill = (amount: number) => BILL_VALUES.findLast((value) => value <= Math.max(1_000, Math.abs(amount) / 2)) ?? 1_000
     const batch: Payment[] =
       payers.length > 0 && earners.length > 0
         ? payers.flatMap((payer) =>

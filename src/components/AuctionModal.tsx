@@ -39,13 +39,13 @@ export function AuctionModal({ game, auction, fleets, me, dispatch }: Props) {
           <TitleDeed game={game} index={auction.property} />
         </div>
         <div className="min-w-0">
-          <div aria-live="polite" className="rounded-lg bg-onyx-deep/80 py-2.5 text-center ring-1 ring-gold/40">
+          <div aria-live="polite" className="rounded-lg bg-onyx-deep/80 py-2.5 text-center ring-1 ring-bone/40">
             <motion.p
               key={auction.highBid}
               initial={{ scale: 1.35 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 400, damping: 16 }}
-              className="font-display text-5xl leading-none font-semibold text-gold-light"
+              className="font-display text-5xl leading-none font-semibold text-ivory"
             >
               {leader ? money(auction.highBid) : 'M0'}
             </motion.p>
@@ -104,14 +104,14 @@ function useBidHistory(auction: Auction): Record<PlayerId, number> {
 function Bidder({ player, fleet, bid, status }: { player: Player; fleet: Fleet; bid: number | undefined; status: string }) {
   return (
     <li
-      className={`grid grid-cols-[34px_1fr_auto_4.5rem] items-center gap-2 rounded-md px-2 py-1 transition-colors ${status === 'Leading' ? 'bg-gold/20 ring-1 ring-gold' : status === 'Out' ? 'opacity-45' : ''}`}
+      className={`grid grid-cols-[34px_1fr_auto_4.5rem] items-center gap-2 rounded-md px-2 py-1 transition-colors ${status === 'Leading' ? 'bg-bone/20 ring-1 ring-bone' : status === 'Out' ? 'opacity-45' : ''}`}
     >
       <MoverIcon fleet={fleet} tier={player.tier} color={playerColor(player.id)} />
       <span className="min-w-0 truncate leading-tight">
         <span className="font-medium">{player.name}</span>
         <span className="block text-xs text-mist">{money(player.cash)} in hand</span>
       </span>
-      <span className="font-semibold text-gold-light">{bid === undefined ? '' : money(bid)}</span>
+      <span className="font-semibold text-ivory">{bid === undefined ? '' : money(bid)}</span>
       <span className="text-right text-sm">{status}</span>
     </li>
   )
@@ -149,7 +149,7 @@ function BidControls({ game, me, dispatch }: Pick<Props, 'game' | 'me' | 'dispat
           step={1_000}
           value={custom}
           onChange={(event) => setCustom(Number(event.target.value))}
-          className="h-9 min-w-0 flex-1 accent-gold"
+          className="h-9 min-w-0 flex-1 accent-bone"
         />
         <Button className="min-w-28" disabled={custom > cash} onClick={() => bid(custom)}>
           Bid {money(custom)}

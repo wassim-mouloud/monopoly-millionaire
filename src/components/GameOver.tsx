@@ -32,9 +32,9 @@ export function GameOver({ game, fleets, me, onQuit, onShowResults }: Props) {
         fleet={fleets[winner.id] ?? 'SEA'}
         tier={winner.tier}
         color={playerColor(winner.id)}
-        className="w-40 drop-shadow-[0_6px_16px_rgb(212_175_55/0.45)]"
+        className="w-40 drop-shadow-[0_6px_16px_rgb(241_233_218/0.3)]"
       />
-      <h2 className="mt-3 font-display text-4xl leading-tight font-semibold text-gold-light">
+      <h2 className="mt-3 font-display text-4xl leading-tight font-semibold text-ivory">
         {winner.id === me ? "You win!" : `${winner.name} wins`}
       </h2>
       <p className="mt-1">{how}</p>

@@ -4,8 +4,10 @@ import type { Texture } from 'three'
 import { useMemo } from 'react'
 
 export const Gold = ({ dull = false }: { dull?: boolean }) => (
-  <meshStandardMaterial color={dull ? '#9a7626' : '#e2b84e'} metalness={1} roughness={dull ? 0.5 : 0.24} />
+  <meshStandardMaterial color={dull ? '#8a857a' : '#d6cfc0'} metalness={0.9} roughness={dull ? 0.5 : 0.34} />
 )
+/** The board's frame: matte charcoal. */
+export const Slate = () => <meshStandardMaterial color="#2b2a27" metalness={0.1} roughness={0.8} />
 /** Glossy molded plastic. */
 export const Enamel = ({ color }: { color: string }) => (
   <meshPhysicalMaterial color={color} roughness={0.32} clearcoat={1} clearcoatRoughness={0.12} side={2} />

@@ -1,7 +1,6 @@
 import { propertyAt } from '../engine/board.ts'
 import { getRent, ownsFullSet } from '../engine/rules.ts'
 import type { GameState } from '../engine/types.ts'
-import { Buildings } from './Buildings.tsx'
 import { picture, slotFor } from './pictures.ts'
 import { GROUP_COLORS, GROUP_INK, money, playerColor } from './theme.ts'
 
@@ -31,7 +30,7 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
   const activeRow = !owner || property?.mortgaged ? -1 : buildings > 0 ? buildings + 1 : fullSet ? 1 : 0
 
   const status = (
-    <p className="mt-1 truncate border-t border-gold-dark/40 px-1.5 pt-1 text-center text-xs">
+    <p className="mt-1 truncate border-t border-stone/40 px-1.5 pt-1 text-center text-xs">
       {owner ? (
         <>
           <span
@@ -72,13 +71,13 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
         {rows.map(([label, rent], row) => (
           <div
             key={label}
-            className={`flex justify-between rounded-sm px-1.5 ${row === activeRow ? 'bg-gold/35 font-semibold' : ''}`}
+            className={`flex justify-between rounded-sm px-1.5 ${row === activeRow ? 'bg-bone/35 font-semibold' : ''}`}
           >
             <dt>{label}</dt>
             <dd>{money(rent)}</dd>
           </div>
         ))}
-        <div className={`mt-1 flex justify-between border-t border-gold-dark/40 px-1.5 pt-1 ${compact ? 'short:hidden' : ''}`}>
+        <div className={`mt-1 flex justify-between border-t border-stone/40 px-1.5 pt-1 ${compact ? 'short:hidden' : ''}`}>
           <dt>Building</dt>
           <dd>{money(space.buildCost)}</dd>
         </div>
@@ -89,29 +88,5 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
       </dl>
       {status}
     </article>
-  )
-}
-
-/** A small deed for hands and lists. */
-export function MiniDeed({ game, index, onInspect }: Props & { onInspect: (index: number) => void }) {
-  const space = propertyAt(index)
-  const property = game.properties[index]
-  return (
-    <button
-      type="button"
-      onClick={() => onInspect(index)}
-      className={`${PAPER} overflow-hidden text-left transition-transform hover:-translate-y-0.5 ${property?.mortgaged ? 'opacity-55' : ''}`}
-    >
-      <span
-        className="flex h-4 items-center justify-center"
-        style={{ backgroundColor: GROUP_COLORS[space.group] }}
-      >
-        <Buildings count={property?.buildings ?? 0} className="h-3.5" />
-      </span>
-      <span className="block px-1.5 py-1 text-xs leading-tight">
-        <span className="block truncate font-medium">{space.name}</span>
-        <span className="text-ink/70">{property?.mortgaged ? 'Mortgaged' : money(space.price)}</span>
-      </span>
-    </button>
   )
 }

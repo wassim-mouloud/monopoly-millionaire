@@ -1,4 +1,6 @@
 import { BOARD } from '../engine/board.ts'
+import { BILL_DENOMINATIONS } from '../engine/constants.ts'
+import type { BillStack } from '../engine/money.ts'
 
 /** Each side is two corners and seven tiles; a corner is 1.6 tiles deep. */
 const CORNER = 1.6
@@ -92,3 +94,33 @@ export function tileAt(x: number, z: number): number | null {
   })
   return found === -1 ? null : found
 }
+
+/** Width of each side panel on a wide screen: whatever a full-height board leaves over. Matches `--side` in index.css. */
+export function sideWidth(width: number, height: number): number {
+  return Math.min(420, Math.max(250, (width - height * 1.05) / 2 - 8))
+}
+
+/** Straight up the board, as an angle. */
+const MIDDLE = -Math.PI / 2
+
+/** Where the diamond is printed, as a distance down from the board's center. */
+export const DIAMOND_Z = -0.75
+
+export interface BankSpot {
+  value: BillStack['value']
+  x: number
+  z: number
+  /** Rotation about the vertical axis. */
+  turn: number
+}
+
+/** The bank: one pile of each bill, fanned in an arc over the diamond. Units as in `tilePoint`. */
+export const BANK_SPOTS: readonly BankSpot[] = BILL_DENOMINATIONS.map((value, n) => {
+  const angle = MIDDLE + (n - (BILL_DENOMINATIONS.length - 1) / 2) * 0.57
+  return {
+    value,
+    x: Math.cos(angle) * 2.5,
+    z: DIAMOND_Z + Math.sin(angle) * 1.9,
+    turn: (MIDDLE - angle) * 0.75,
+  }
+})

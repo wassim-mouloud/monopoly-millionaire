@@ -1,6 +1,6 @@
 import type { GameState } from '../engine/types.ts'
 
-export type Cue = 'DICE' | 'CASH' | 'FLIP' | 'FANFARE'
+export type Cue = 'DICE' | 'CASH' | 'FLIP' | 'FANFARE' | 'FLOP'
 
 interface Moment {
   game: GameState | null

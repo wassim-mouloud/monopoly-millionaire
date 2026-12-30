@@ -4,7 +4,7 @@ import { MirroredRepeatWrapping } from 'three'
 import type { Dice, GameState } from '../../engine/types.ts'
 import type { Fleet } from '../../store/gameStore.ts'
 import { picture } from '../pictures.ts'
-import { BoardModel, Decks, GoldEmblem, HoveredSpace, Properties } from './BoardModel.tsx'
+import { BoardModel, Decks, HoveredSpace, Properties } from './BoardModel.tsx'
 import { CameraRig, FOV } from './CameraRig.tsx'
 import { usePainted, usePhoto } from './materials.tsx'
 import { woodTexture } from './paint.tsx'
@@ -19,19 +19,26 @@ interface Props {
   fast: boolean
 }
 
+/** Twice the screen's own points, even on a plain monitor; only a huge window gets less, to keep it smooth. */
+function sharpness(): number {
+  const MOST_PIXELS = 12_000_000
+  return Math.min(2, Math.max(1, Math.sqrt(MOST_PIXELS / (innerWidth * innerHeight))))
+}
+
 export default function Table3D({ game, fleets, dice, throws, fast }: Props) {
   return (
     <Canvas
       shadows="percentage"
-      dpr={[1, 1.75]}
+      dpr={sharpness()}
       camera={{ fov: FOV, position: [0, 10.5, 16], near: 0.5, far: 90 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       aria-hidden
     >
-      <color attach="background" args={['#0b0705']} />
+      <color attach="background" args={[game ? '#040405' : '#0b0705']} />
       <fog attach="fog" args={['#0b0705', 26, 60]} />
       <Lights />
-      <Tabletop />
+      {/* In play the board is all there is to see. */}
+      {!game && <Tabletop />}
       <CameraRig game={game} />
       <BoardModel open={game !== null}>
         {game && <OnceOpen game={game} fleets={fleets} dice={dice} throws={throws} fast={fast} />}
@@ -48,10 +55,9 @@ function OnceOpen({ game, fleets, dice, throws, fast }: Props & { game: GameStat
   const champion = game.winner === null ? undefined : spots.get(game.winner)
   return (
     <>
-      <GoldEmblem />
+      <Bank />
       <Properties game={game} />
       <Decks game={game} />
-      <Bank />
       <Movers game={game} fleets={fleets} fast={fast} />
       <RollingDice dice={dice} throws={throws} fast={fast} thrower={game.currentPlayer} />
       <FlyingCash game={game} />
@@ -65,17 +71,17 @@ function OnceOpen({ game, fleets, dice, throws, fast }: Props & { game: GameStat
   )
 }
 
-/** One warm lamp over the table, with softer light around the room for the metal to reflect. */
+/** One clear lamp over the table, with softer light around the room for the metal to reflect. */
 function Lights() {
   return (
     <>
-      <hemisphereLight args={['#fff1d6', '#2a1a10', 0.22]} />
+      <hemisphereLight args={['#ffffff', '#15120e', 0.22]} />
       <spotLight
         position={[-4.5, 15, 5]}
         angle={0.72}
         penumbra={0.9}
-        intensity={900}
-        color="#ffe3b8"
+        intensity={820}
+        color="#fff3ea"
         castShadow
         shadow-mapSize={[2_048, 2_048]}
         shadow-bias={-0.0003}
@@ -84,10 +90,10 @@ function Lights() {
         shadow-camera-far={32}
       />
       <Environment resolution={256} environmentIntensity={0.55}>
-        <Lightformer form="rect" intensity={5} color="#ffe2ae" position={[0, 7, -7]} scale={[12, 3, 1]} />
+        <Lightformer form="rect" intensity={5} color="#fff6ea" position={[0, 7, -7]} scale={[12, 3, 1]} />
         <Lightformer form="rect" intensity={2.5} color="#cfe0ff" position={[-9, 4, 2]} rotation-y={Math.PI / 2} scale={[10, 3, 1]} />
-        <Lightformer form="rect" intensity={2.5} color="#ffd08a" position={[9, 4, 2]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
-        <Lightformer form="circle" intensity={4} color="#fff4dc" position={[0, 10, 3]} rotation-x={Math.PI / 2} scale={5} />
+        <Lightformer form="rect" intensity={2.5} color="#ffeedb" position={[9, 4, 2]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
+        <Lightformer form="circle" intensity={4} color="#ffffff" position={[0, 10, 3]} rotation-x={Math.PI / 2} scale={5} />
       </Environment>
     </>
   )

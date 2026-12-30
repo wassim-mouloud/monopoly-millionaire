@@ -90,7 +90,7 @@ function Cube({ x, y, seconds }: { x: number; y: number; seconds: number }) {
       {FACES.map((face) => (
         <span
           key={face.value}
-          className="absolute inset-0 grid grid-cols-3 grid-rows-3 rounded-[9px] border border-gold-dark/50 bg-[radial-gradient(circle_at_35%_30%,#fffdf6,#f0e4c4)] p-[7px] shadow-[inset_0_0_8px_rgb(140_109_26/0.45)]"
+          className="absolute inset-0 grid grid-cols-3 grid-rows-3 rounded-[9px] border border-stone/50 bg-[radial-gradient(circle_at_35%_30%,#fffdf6,#f0e4c4)] p-[7px] shadow-[inset_0_0_8px_rgb(110_106_97/0.45)]"
           style={{
             transform: `${face.transform} translateZ(${EDGE_PX / 2}px)`,
             backfaceVisibility: 'hidden',

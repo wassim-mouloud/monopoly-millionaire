@@ -21,7 +21,7 @@ export function NoticeToast({ notice, onDone }: { notice: Notice | null; onDone:
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.22 }}
-            className="brushed-gold rounded-lg px-5 py-2.5 text-center font-semibold text-balance text-ink shadow-[0_8px_30px_rgb(0_0_0/0.6)]"
+            className="satin rounded-lg px-5 py-2.5 text-center font-semibold text-balance text-ink shadow-[0_8px_30px_rgb(0_0_0/0.6)]"
           >
             {notice.text}
           </motion.p>
