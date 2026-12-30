@@ -1,0 +1,131 @@
+import { AnimatePresence, motion } from 'framer-motion'
+import { Gem } from 'lucide-react'
+import { useState } from 'react'
+import { getFortuneCard } from '../engine/cards.ts'
+import { getPlayer } from '../engine/rules.ts'
+import type { FortuneCard, GameAction, GameState, PlayerId } from '../engine/types.ts'
+import { Button } from './Button.tsx'
+import { picture, slotFor } from './pictures.ts'
+import { playability } from './playable.ts'
+import type { OpenPanel } from './Stage.tsx'
+
+interface Props {
+  game: GameState
+  me: PlayerId
+  dispatch: (action: GameAction) => void
+  setPanel: (panel: OpenPanel) => void
+}
+
+/** Held Fortune cards, fanned along the bottom of the screen. */
+export function HandDock({ game, me, dispatch, setPanel }: Props) {
+  const [selected, setSelected] = useState<string | null>(null)
+  const hand = getPlayer(game, me).fortuneCards.map(getFortuneCard)
+  const open = hand.find((card) => card.id === selected)
+
+  const play = (card: FortuneCard) => {
+    setSelected(null)
+    if (playability(game, me, card) === 'PICK') setPanel({ kind: 'DEAL', cardId: card.id })
+    else dispatch({ type: 'PLAY_FORTUNE', cardId: card.id })
+  }
+
+  return (
+    <section
+      aria-label="Your Fortune cards"
+      className={`fixed inset-x-0 bottom-0 z-30 shrink-0 lg:static ${hand.length === 0 ? 'max-lg:hidden' : ''}`}
+    >
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key={open.id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.15 }}
+            className="mx-auto mb-3 flex w-[min(92vw,360px)] items-center gap-3 rounded-lg bg-cream p-3 text-ink shadow-[0_8px_24px_rgb(0_0_0/0.6)] max-lg:absolute max-lg:inset-x-0 max-lg:bottom-full lg:w-full"
+          >
+            <p className="min-w-0 flex-1 text-sm leading-snug">
+              <strong className="block font-display text-base">{open.title}</strong>
+              {open.text}
+              {!playability(game, me, open) && <span className="mt-1 block font-medium">{waitingFor(open)}</span>}
+            </p>
+            {playability(game, me, open) && (
+              <Button variant="primary" onClick={() => play(open)}>
+                Play
+              </Button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="border-t border-gold/50 bg-onyx-deep/90 px-3 pt-2 lg:rounded-t-lg lg:border-x">
+        <h2 className="font-display text-lg leading-tight text-gold-light max-lg:sr-only">Your Fortune cards</h2>
+        {hand.length === 0 ? (
+          <p className="py-3 text-sm text-mist">None yet. Land on a glowing property to pick one up.</p>
+        ) : (
+          <ul className="flex h-14 justify-center overflow-visible lg:mt-2 lg:h-28">
+            <AnimatePresence>
+              {hand.map((card, n) => (
+                <FannedCard
+                  key={card.id}
+                  card={card}
+                  offset={n - (hand.length - 1) / 2}
+                  playable={playability(game, me, card) !== null}
+                  selected={card.id === selected}
+                  onSelect={() => setSelected(card.id === selected ? null : card.id)}
+                />
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function waitingFor(card: FortuneCard): string {
+  if (card.effect.type === 'JUST_SAY_NO') return 'Play it when you owe rent or a deal is played on you.'
+  if (card.effect.type === 'COLLECT') return "Play it when it's your move."
+  return 'Play it on your turn, before rolling or before you end it.'
+}
+
+interface FannedProps {
+  card: FortuneCard
+  /** Distance from the middle of the fan, in cards. */
+  offset: number
+  playable: boolean
+  selected: boolean
+  onSelect: () => void
+}
+
+function FannedCard({ card, offset, playable, selected, onSelect }: FannedProps) {
+  const drop = Math.abs(offset) * 5
+  const photo = picture(slotFor.cardFront(card.title))
+  return (
+    <motion.li
+      layout
+      className="-mx-2.5 origin-bottom"
+      initial={{ y: 140, rotate: 0 }}
+      animate={{ y: selected ? -14 : drop, rotate: selected ? 0 : offset * 6, zIndex: selected ? 10 : 0 }}
+      whileHover={{ y: -14, rotate: 0, zIndex: 11 }}
+      exit={{ y: -160, opacity: 0, scale: 1.2 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+    >
+      <button
+        type="button"
+        aria-expanded={selected}
+        onClick={onSelect}
+        className={`card-stock flex h-32 w-[88px] flex-col items-center overflow-hidden rounded-lg text-center text-ink ${playable ? 'outline-2 outline-gold drop-shadow-[0_0_7px_rgb(243_220_140/0.75)]' : ''} ${photo ? '' : 'px-1.5 pt-2.5'}`}
+      >
+        {photo ? (
+          <img src={photo} alt={card.title} className="size-full object-cover object-top" />
+        ) : (
+          <>
+            <span className="font-display text-[15px] leading-tight font-semibold">{card.title}</span>
+            <Gem className="mt-3 text-gold-dark" aria-hidden />
+          </>
+        )}
+        <span className="sr-only">{playable ? 'Can be played now' : 'Not playable yet'}</span>
+      </button>
+    </motion.li>
+  )
+}

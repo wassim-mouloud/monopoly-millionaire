@@ -1,0 +1,13 @@
+# Tells Render (render.com) how to host the game: one server for the page and the online tables.
+services:
+  - type: web
+    name: first-million
+    runtime: node
+    # "free" sleeps after 15 quiet minutes; "starter" is paid and always on.
+    plan: free
+    region: frankfurt
+    # Tables live in memory, so there must only ever be one server.
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /

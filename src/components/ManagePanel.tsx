@@ -1,0 +1,106 @@
+import type { ReactNode } from 'react'
+import { propertyAt } from '../engine/board.ts'
+import {
+  canMortgage, canSellBuilding, getPlayer, getPropertyState, liquidationValue, ownedBy,
+} from '../engine/rules.ts'
+import type { GameAction, GameState, PlayerId } from '../engine/types.ts'
+import { Buildings } from './Buildings.tsx'
+import { Button } from './Button.tsx'
+import { GROUP_COLORS, money } from './theme.ts'
+
+export function PanelTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <header className="mb-2">
+      <h2 className="font-display text-xl leading-tight text-gold-light">{children}</h2>
+      {note && <p className="text-sm leading-snug text-mist">{note}</p>}
+    </header>
+  )
+}
+
+interface RowProps {
+  game: GameState
+  index: number
+  note?: string
+  children: ReactNode
+}
+
+export function PropertyRow({ game, index, note, children }: RowProps) {
+  const { group, name } = propertyAt(index)
+  const { buildings } = getPropertyState(game, index)
+  return (
+    <li className="flex min-h-13 items-center gap-2 border-b border-gold/15 py-1.5">
+      <span className="h-8 w-2 shrink-0 rounded-sm" style={{ backgroundColor: GROUP_COLORS[group] }} />
+      <span className="min-w-0 flex-1 text-sm leading-tight">
+        <span className="flex items-center gap-2">
+          <span className="truncate">{name}</span>
+          <Buildings count={buildings} className="h-4 shrink-0" />
+        </span>
+        {note && <span className="text-xs text-mist">{note}</span>}
+      </span>
+      {children}
+    </li>
+  )
+}
+
+interface DebtProps {
+  game: GameState
+  me: PlayerId
+  dispatch: (action: GameAction) => void
+  onTrade: () => void
+}
+
+export function DebtPanel({ game, me, dispatch, onTrade }: DebtProps) {
+  const debt = game.debts[0]
+  if (!debt) return null
+  const { cash } = getPlayer(game, me)
+  const creditor = debt.to === 'BANK' ? 'the bank' : getPlayer(game, debt.to).name
+  const hopeless = cash + liquidationValue(game, me) < debt.amount
+  const assets = ownedBy(game, me).filter(
+    (index) => canMortgage(game, me, index) || getPropertyState(game, index).buildings > 0,
+  )
+  return (
+    <div>
+      <PanelTitle
+        note={`You owe ${creditor} ${money(debt.amount)} and hold ${money(cash)}. Raise ${money(debt.amount - cash)} more.`}
+      >
+        Raise the money
+      </PanelTitle>
+      <ul>
+        {assets.map((index) => {
+          const { mortgage, buildCost } = propertyAt(index)
+          return (
+            <PropertyRow key={index} game={game} index={index}>
+              {canMortgage(game, me, index) ? (
+                <Button onClick={() => dispatch({ type: 'MORTGAGE', property: index })}>
+                  Mortgage for {money(mortgage)}
+                </Button>
+              ) : (
+                <Button
+                  disabled={!canSellBuilding(game, me, index)}
+                  onClick={() => dispatch({ type: 'SELL_BUILDING', property: index })}
+                >
+                  Sell building for {money(buildCost / 2)}
+                </Button>
+              )}
+            </PropertyRow>
+          )
+        })}
+      </ul>
+      <div className="mt-3 flex gap-2">
+        <Button className="flex-1" onClick={onTrade}>
+          Offer a trade
+        </Button>
+        {hopeless && (
+          <Button variant="danger" className="flex-1" onClick={() => dispatch({ type: 'DECLARE_BANKRUPTCY' })}>
+            Declare bankruptcy
+          </Button>
+        )}
+      </div>
+      {hopeless && (
+        <p className="mt-2 text-sm text-mist">
+          Selling everything to the bank won't cover this. A trade or a Secret Stash still could.
+        </p>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,109 @@
+import { motion } from 'framer-motion'
+import { CircleHelp, Gem } from 'lucide-react'
+import { getCard, getFortuneCard } from '../engine/cards.ts'
+import type { DeckName } from '../engine/types.ts'
+import { Emblem } from './Emblem.tsx'
+import { picture, slotFor } from './pictures.ts'
+
+type Kind = DeckName | 'FORTUNE'
+
+const HEADINGS: Record<Kind, string> = {
+  CHANCE: 'Chance',
+  LIFESTYLE: 'Millionaire Lifestyle',
+  FORTUNE: 'Fortune',
+}
+
+const FACE = 'col-start-1 row-start-1 flex min-h-56 w-full flex-col items-center rounded-lg p-2.5 text-center backface-hidden'
+
+/** The dark, gilded back shared by all three decks. */
+function Back({ kind }: { kind: Kind }) {
+  const photo = picture(slotFor.cardBack(kind)) ?? picture('card-back')
+  if (photo) return <img src={photo} alt="" className={`${FACE} h-full object-cover p-0!`} />
+  return (
+    <div className={`${FACE} justify-center border-2 border-gold bg-[repeating-linear-gradient(45deg,#08080a_0_7px,#1a1a1f_7px_14px)] text-gold shadow-[0_1px_0_#e0d3b0,0_2px_0_#cdbd94,0_3px_0_#a8966c,0_8px_16px_rgb(0_0_0/0.6)]`}>
+      <span className="grid size-24 place-items-center rounded-full border border-gold/60 bg-onyx-deep">
+        {kind === 'CHANCE' && <CircleHelp className="size-14" strokeWidth={1.4} aria-hidden />}
+        {kind === 'LIFESTYLE' && <Gem className="size-14" strokeWidth={1.4} aria-hidden />}
+        {kind === 'FORTUNE' && <Emblem className="w-16" />}
+      </span>
+      <span className="mt-3 font-display text-lg leading-tight text-gold-light">{HEADINGS[kind]}</span>
+    </div>
+  )
+}
+
+interface FlipProps {
+  kind: Kind
+  /** Left out for a card that must stay face down. */
+  front?: { title: string; text: string; footer?: string }
+}
+
+/** Lands face down, lifts, and turns over. */
+function FlipCard({ kind, front }: FlipProps) {
+  if (!front) {
+    return (
+      <motion.div
+        role="img"
+        aria-label={`Face-down ${HEADINGS[kind]} card`}
+        animate={{ rotate: [0, -3, 3, 0], y: [0, -6, 0] }}
+        transition={{ duration: 0.8, ease: 'easeInOut' }}
+      >
+        <Back kind={kind} />
+      </motion.div>
+    )
+  }
+  return (
+    <div style={{ perspective: 900 }}>
+      <motion.article
+        className="grid transform-3d"
+        initial={{ rotateY: 180, scale: 0.9 }}
+        animate={{ rotateY: 0, scale: [0.9, 1.1, 1] }}
+        transition={{ duration: 0.75, delay: 0.12, ease: [0.3, 0.1, 0.2, 1] }}
+      >
+        <div aria-hidden className="col-start-1 row-start-1 rotate-y-180 backface-hidden">
+          <Back kind={kind} />
+        </div>
+        <Front kind={kind} {...front} />
+      </motion.article>
+    </div>
+  )
+}
+
+function Front({ kind, title, text, footer }: { kind: Kind } & NonNullable<FlipProps['front']>) {
+  const photo = picture(slotFor.cardFront(title))
+  if (photo) {
+    return (
+      <div className={`${FACE} card-stock text-ink`}>
+        <img src={photo} alt="" className="max-h-52 w-full rounded object-contain" />
+        {/* What the game will actually do, in case the photographed card differs. */}
+        <p className="mt-1.5 text-xs leading-snug">
+          <strong className="font-semibold">{title}.</strong> {text}
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className={`${FACE} card-stock text-ink`}>
+      <span aria-hidden className="pointer-events-none absolute inset-1.5 rounded border border-gold-dark/60" />
+      <p className="mt-1 text-xs font-medium">{HEADINGS[kind]}</p>
+      <div className="my-2 text-gold-dark">
+        {kind === 'CHANCE' ? <CircleHelp aria-hidden /> : <Gem aria-hidden />}
+      </div>
+      <h3 className="font-display text-base leading-tight font-semibold">{title}</h3>
+      <p className="mt-1.5 px-1 text-[13px] leading-snug">{text}</p>
+      {footer && <p className="mt-auto pt-1.5 pb-1 text-xs font-semibold">{footer}</p>}
+    </div>
+  )
+}
+
+export function DeckCard({ deck, cardId }: { deck: DeckName; cardId: string }) {
+  const { title, text } = getCard(cardId)
+  return <FlipCard kind={deck} front={{ title, text }} />
+}
+
+/** Fortune cards are private, so a rival's never turns over. */
+export function FortuneFace({ cardId, hidden }: { cardId: string; hidden: boolean }) {
+  if (hidden) return <FlipCard kind="FORTUNE" />
+  const { title, text, timing } = getFortuneCard(cardId)
+  const footer = timing === 'KEEP' ? 'Keep until needed' : 'Use now'
+  return <FlipCard kind="FORTUNE" front={{ title, text, footer }} />
+}
