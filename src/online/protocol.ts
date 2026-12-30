@@ -1,5 +1,6 @@
 import { FLEETS } from '../fleets.ts'
 import { PROPERTY_INDEXES } from '../engine/board.ts'
+import { isStartingCash } from '../engine/setup.ts'
 import type { GameAction, GameState, TradeSide } from '../engine/types.ts'
 import type { Fleet } from '../store/gameStore.ts'
 
@@ -25,6 +26,10 @@ export interface TableInfo {
   /** Your own seat, and the seat that may start the game. */
   you: number
   host: number
+  /** What everyone will start with. */
+  cash: number
+  /** Whether players in Kharrouba still collect rent. */
+  jailRent: boolean
   playing: boolean
 }
 
@@ -40,6 +45,8 @@ export type ClientMessage =
   | { type: 'join'; code: string; name: string; fleet: Fleet }
   | { type: 'return'; code: string; key: string }
   | { type: 'rivals'; count: number }
+  | { type: 'cash'; amount: number }
+  | { type: 'jailRent'; on: boolean }
   | { type: 'start' }
   /** `version` is the game the player was looking at, so a double click can't act twice. */
   | { type: 'act'; action: GameAction; version: number }
@@ -71,7 +78,7 @@ export function readClientMessage(text: string): ClientMessage | null {
     return null
   }
   if (!isObject(value)) return null
-  const { type, code, name, fleet, key, count, version } = value
+  const { type, code, name, fleet, key, count, amount, on, version } = value
   switch (type) {
     case 'create':
       return isText(name) && isFleet(fleet) ? { type, name, fleet } : null
@@ -81,6 +88,10 @@ export function readClientMessage(text: string): ClientMessage | null {
       return isText(code) && isText(key) ? { type, code, key } : null
     case 'rivals':
       return isCount(count) ? { type, count } : null
+    case 'cash':
+      return isStartingCash(amount) ? { type, amount } : null
+    case 'jailRent':
+      return typeof on === 'boolean' ? { type, on } : null
     case 'act': {
       const action = readAction(value.action)
       return action && isCount(version) ? { type, action, version } : null
@@ -122,6 +133,7 @@ export function readAction(value: unknown): GameAction | null {
       return typeof accept === 'boolean' ? { type, accept } : null
     case 'BUILD':
     case 'SELL_BUILDING':
+    case 'SELL_PROPERTY':
     case 'MORTGAGE':
     case 'UNMORTGAGE':
       return isProperty(property) ? { type, property } : null

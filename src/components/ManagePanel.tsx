@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { propertyAt } from '../engine/board.ts'
 import {
-  canMortgage, canSellBuilding, getPlayer, getPropertyState, liquidationValue, ownedBy,
+  canMortgage, canSellBuilding, canTransfer, getPlayer, getPropertyState, liquidationValue, ownedBy, salePrice,
 } from '../engine/rules.ts'
 import type { GameAction, GameState, PlayerId } from '../engine/types.ts'
 import { Buildings } from './Buildings.tsx'
@@ -24,14 +24,16 @@ interface RowProps {
   game: GameState
   index: number
   note?: string
+  /** Puts the buttons on a line of their own. */
+  wide?: boolean
   children: ReactNode
 }
 
-export function PropertyRow({ game, index, note, children }: RowProps) {
+export function PropertyRow({ game, index, note, wide = false, children }: RowProps) {
   const { group, name } = propertyAt(index)
   const { buildings } = getPropertyState(game, index)
   return (
-    <li className="flex min-h-13 items-center gap-2 border-b border-bone/15 py-1.5">
+    <li className={`flex min-h-13 items-center gap-2 border-b border-bone/15 py-1.5 ${wide ? 'flex-wrap' : ''}`}>
       <span className="block w-13 shrink-0 overflow-hidden rounded ring-1 ring-bone/30">
         <span className="block h-1.5" style={{ backgroundColor: GROUP_COLORS[group] }} />
         <PropertyArt index={index} className="block h-8 w-full" />
@@ -62,7 +64,7 @@ export function DebtPanel({ game, me, dispatch, onTrade }: DebtProps) {
   const creditor = debt.to === 'BANK' ? t('the bank') : getPlayer(game, debt.to).name
   const hopeless = cash + liquidationValue(game, me) < debt.amount
   const assets = ownedBy(game, me).filter(
-    (index) => canMortgage(game, me, index) || getPropertyState(game, index).buildings > 0,
+    (index) => canMortgage(game, me, index) || canTransfer(game, me, index) || getPropertyState(game, index).buildings > 0,
   )
   return (
     <div>
@@ -77,21 +79,30 @@ export function DebtPanel({ game, me, dispatch, onTrade }: DebtProps) {
       <ul>
         {assets.map((index) => {
           const { mortgage, buildCost } = propertyAt(index)
+          const { buildings } = getPropertyState(game, index)
           return (
-            <PropertyRow key={index} game={game} index={index} note={canMortgage(game, me, index) ? t('Mortgage') : t('Sell a building')}>
-              {canMortgage(game, me, index) ? (
-                <Button aria-label={t('Mortgage for {amount}', { amount: money(mortgage) })} onClick={() => dispatch({ type: 'MORTGAGE', property: index })}>
-                  +{money(mortgage)}
-                </Button>
-              ) : (
-                <Button
-                  aria-label={t('Sell building for {amount}', { amount: money(buildCost / 2) })}
-                  disabled={!canSellBuilding(game, me, index)}
-                  onClick={() => dispatch({ type: 'SELL_BUILDING', property: index })}
-                >
-                  +{money(buildCost / 2)}
-                </Button>
-              )}
+            <PropertyRow key={index} game={game} index={index} wide>
+              <span className="flex w-full gap-1.5 [&>button]:flex-1 [&>button]:px-1.5">
+                {buildings > 0 && (
+                  <Button
+                    aria-label={t('Sell building for {amount}', { amount: money(buildCost / 2) })}
+                    disabled={!canSellBuilding(game, me, index)}
+                    onClick={() => dispatch({ type: 'SELL_BUILDING', property: index })}
+                  >
+                    {t('Building +{amount}', { amount: money(buildCost / 2) })}
+                  </Button>
+                )}
+                {canMortgage(game, me, index) && (
+                  <Button onClick={() => dispatch({ type: 'MORTGAGE', property: index })}>
+                    {t('Mortgage +{amount}', { amount: money(mortgage) })}
+                  </Button>
+                )}
+                {canTransfer(game, me, index) && (
+                  <Button onClick={() => dispatch({ type: 'SELL_PROPERTY', property: index })}>
+                    {t('Sell +{amount}', { amount: money(salePrice(game, index)) })}
+                  </Button>
+                )}
+              </span>
             </PropertyRow>
           )
         })}

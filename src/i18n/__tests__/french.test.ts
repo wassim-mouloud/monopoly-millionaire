@@ -52,7 +52,7 @@ describe('French', () => {
     const names = ['Victoria', 'Sterling', 'Margaux']
     const left = new Set<string>()
     for (let seed = 1; seed <= 40; seed++) {
-      let game = createGame(names.map((name) => ({ name, isAI: true })), seed)
+      let game = createGame(names.map((name) => ({ name, isAI: true })), seed, undefined, seed % 2 === 0)
       let last = 0
       for (let step = 0; step < 20_000 && game.phase !== 'GAME_OVER'; step++) {
         const action = chooseAiAction(game)

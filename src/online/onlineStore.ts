@@ -168,6 +168,8 @@ export function leaveTable(): void {
 }
 
 export const setRivals = (count: number) => send({ type: 'rivals', count })
+export const setStartingCash = (amount: number) => send({ type: 'cash', amount })
+export const setJailRent = (on: boolean) => send({ type: 'jailRent', on })
 export const startOnline = () => send({ type: 'start' })
 export const playAgain = () => send({ type: 'again' })
 export const toggleOnlineSpeed = () => send({ type: 'fast' })

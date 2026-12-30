@@ -16,6 +16,7 @@ import {
   minimumBid,
   ownedBy,
   ownsFullSet,
+  salePrice,
 } from './rules.ts'
 import type { FortuneEffect, GameAction, GameState, PlayerId, TradeSide } from './types.ts'
 
@@ -97,10 +98,24 @@ function preRoll(state: GameState, me: PlayerId): GameAction {
 /** Everything optional an AI may do before rolling or before ending its turn. */
 function manage(state: GameState, me: PlayerId): GameAction | null {
   return (
+    sellToWin(state, me) ??
     playDealCard(state, me) ??
     (investment(state, me) ? ({ type: 'OPEN_BUILD' } as const) : null) ??
     proposeTrade(state, me)
   )
+}
+
+/** Once everything it owns would fetch the million, an AI sells up, the dearest city first. */
+function sellToWin(state: GameState, me: PlayerId): GameAction | null {
+  if (getPlayer(state, me).cash + liquidationValue(state, me) < WINNING_CASH) return null
+  const mine = ownedBy(state, me)
+  const city = lowest(
+    mine.filter((index) => canTransfer(state, me, index)),
+    (index) => -salePrice(state, index),
+  )
+  if (city !== undefined) return { type: 'SELL_PROPERTY', property: city }
+  const site = mine.find((index) => canSellBuilding(state, me, index))
+  return site === undefined ? null : { type: 'SELL_BUILDING', property: site }
 }
 
 function spaceAction(state: GameState, me: PlayerId): GameAction {
@@ -172,9 +187,10 @@ function raiseMoney(state: GameState, me: PlayerId): GameAction {
   )
   if (sale !== undefined) return { type: 'SELL_BUILDING', property: sale }
   const [last] = mortgageable
-  return last === undefined
-    ? { type: 'DECLARE_BANKRUPTCY' }
-    : { type: 'MORTGAGE', property: last }
+  if (last !== undefined) return { type: 'MORTGAGE', property: last }
+  // Everything is mortgaged by now; the bank still pays the difference.
+  const [gone] = mine.sort((a, b) => valueTo(state, me, a) - valueTo(state, me, b))
+  return gone === undefined ? { type: 'DECLARE_BANKRUPTCY' } : { type: 'SELL_PROPERTY', property: gone }
 }
 
 // ---------------------------------------------------------------- investing

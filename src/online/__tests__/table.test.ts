@@ -81,6 +81,28 @@ describe('sitting down', () => {
     expect(table.join(browser().line, 'Late', 'BOATS')).toMatch(/already started/)
   })
 
+  it('lets only the host set the starting cash', () => {
+    const { table, ann, bob } = sitDown()
+    table.handle(ann.line, { type: 'cash', amount: 500_000 })
+    table.handle(bob.line, { type: 'cash', amount: 100_000 })
+    expect(bob.table.cash).toBe(500_000)
+    table.handle(ann.line, { type: 'start' })
+    expect(ann.game.players.map((player) => player.cash)).toEqual([500_000, 500_000])
+    expect(readClientMessage('{"type":"cash","amount":999999999}')).toBeNull()
+    expect(readClientMessage('{"type":"cash","amount":"500000"}')).toBeNull()
+  })
+
+  it('lets only the host decide about rent in Kharrouba', () => {
+    const { table, ann, bob } = sitDown()
+    table.handle(bob.line, { type: 'jailRent', on: false })
+    expect(bob.table.jailRent).toBe(true)
+    table.handle(ann.line, { type: 'jailRent', on: false })
+    expect(bob.table.jailRent).toBe(false)
+    table.handle(ann.line, { type: 'start' })
+    expect(bob.game.jailRent).toBe(false)
+    expect(readClientMessage('{"type":"jailRent","on":"no"}')).toBeNull()
+  })
+
   it('passes the host\'s role on when they leave', () => {
     const { table, ann, bob } = sitDown(3)
     table.handle(ann.line, { type: 'leave' })

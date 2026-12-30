@@ -25,6 +25,8 @@ import {
   liquidationValue,
   minimumBid,
   ownedBy,
+  rentDue,
+  salePrice,
 } from './rules.ts'
 import type { DeckName, Dice, GameAction, GameState, PlayerId, Resume, Tier, Trade, TradeSide } from './types.ts'
 
@@ -220,14 +222,26 @@ function apply(s: GameState, action: GameAction): boolean {
       return true
     }
 
-    // The rulebook only allows selling and mortgaging while unable to pay, so
-    // nobody can liquidate their way to the million.
+    // Selling is open on your own turn as well as in debt, and a sale that
+    // reaches the million wins. Mortgaging is only for debts.
     case 'SELL_BUILDING':
-      if (s.phase !== 'DEBT' || !canSellBuilding(s, actor, action.property)) return false
+      if (!betweenMoves && s.phase !== 'DEBT') return false
+      if (!canSellBuilding(s, actor, action.property)) return false
       say(s, `${nameOf(s, actor)} sells a building on ${propertyAt(action.property).name}`)
       credit(s, actor, sellBuilding(s, action.property))
-      settleDebts(s, s.resume)
+      if (s.phase === 'DEBT') settleDebts(s, s.resume)
       return true
+
+    case 'SELL_PROPERTY': {
+      if (!betweenMoves && s.phase !== 'DEBT') return false
+      if (!canTransfer(s, actor, action.property)) return false
+      const amount = salePrice(s, action.property)
+      say(s, `${nameOf(s, actor)} sells ${propertyAt(action.property).name} to the bank for ${money(amount)}`)
+      Object.assign(getPropertyState(s, action.property), { owner: null, mortgaged: false })
+      credit(s, actor, amount)
+      if (s.phase === 'DEBT') settleDebts(s, s.resume)
+      return true
+    }
 
     case 'MORTGAGE':
       if (s.phase !== 'DEBT' || !canMortgage(s, actor, action.property)) return false
@@ -487,7 +501,10 @@ function enterSpaceAction(s: GameState): void {
       s.phase = 'SPACE_ACTION'
       return
     }
-    const amount = getRent(s, property)
+    const amount = rentDue(s, property)
+    if (owner !== player.id && amount === 0 && getRent(s, property) > 0) {
+      say(s, `${nameOf(s, owner)} collects no rent in Kharrouba`)
+    }
     if (owner !== player.id && amount > 0) {
       s.spaceAction = { kind: 'RENT', property, owner, amount }
       s.phase = 'SPACE_ACTION'

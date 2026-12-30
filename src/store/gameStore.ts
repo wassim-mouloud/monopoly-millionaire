@@ -26,7 +26,7 @@ interface GameStore {
   fast: boolean
   muted: boolean
   notice: Notice | null
-  start: (players: PlayerConfig[], fleets: Fleet[]) => void
+  start: (players: PlayerConfig[], fleets: Fleet[], startingCash: number, jailRent: boolean) => void
   dispatch: (action: GameAction) => void
   /** Shows a game run elsewhere; `action` is what led to it, if this follows the last one. */
   receive: (game: GameState, action: GameAction | null, fleets: Fleet[], fast: boolean) => void
@@ -45,8 +45,8 @@ export const useGameStore = create<GameStore>()((set) => ({
   muted: readMuted(),
   notice: null,
 
-  start: (players, fleets) =>
-    set({ game: createGame(players, Math.floor(Math.random() * 2 ** 32)), fleets, notice: null }),
+  start: (players, fleets, startingCash, jailRent) =>
+    set({ game: createGame(players, Math.floor(Math.random() * 2 ** 32), startingCash, jailRent), fleets, notice: null }),
 
   dispatch: (action) =>
     set((store) => {

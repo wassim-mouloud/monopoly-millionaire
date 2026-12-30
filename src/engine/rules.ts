@@ -1,5 +1,5 @@
 import { groupOf, isProperty, propertyAt, PROPERTY_INDEXES } from './board.ts'
-import { HOTEL_LEVEL, MIN_BID } from './constants.ts'
+import { HOTEL_LEVEL, MIN_BID, SALE_SHARE } from './constants.ts'
 import type { GameState, Player, PlayerId, PropertyState, TradeSide } from './types.ts'
 
 /* Read-only questions about a game state, shared by the reducer, the AI and the UI. */
@@ -49,6 +49,13 @@ export function getRent(state: GameState, index: number): number {
   return buildings === 0 && ownsFullSet(state, owner, index) ? rent * 2 : rent
 }
 
+/** What landing there costs right now: nothing while the owner is in Kharrouba, if that's the house rule. */
+export function rentDue(state: GameState, index: number): number {
+  const { owner } = getPropertyState(state, index)
+  if (owner !== null && !state.jailRent && getPlayer(state, owner).inJail) return 0
+  return getRent(state, index)
+}
+
 /** Full set, nothing mortgaged, evenly built, affordable, and a piece left in the bank. */
 export function canBuild(state: GameState, id: PlayerId, index: number): boolean {
   if (!isProperty(index) || !ownsFullSet(state, id, index)) return false
@@ -85,12 +92,18 @@ export function canUnmortgage(state: GameState, id: PlayerId, index: number): bo
   return owner === id && mortgaged && getPlayer(state, id).cash >= propertyAt(index).mortgage
 }
 
-/** The most a player could raise from the bank by selling and mortgaging everything. */
+/** What the bank pays for a property, less any mortgage still owed on it. */
+export function salePrice(state: GameState, index: number): number {
+  const { price, mortgage } = propertyAt(index)
+  const value = Math.round((price * SALE_SHARE) / 1_000) * 1_000
+  return value - (getPropertyState(state, index).mortgaged ? mortgage : 0)
+}
+
+/** The most a player could raise from the bank by selling everything. */
 export function liquidationValue(state: GameState, id: PlayerId): number {
   return ownedBy(state, id).reduce((sum, index) => {
-    const { buildings, mortgaged } = getPropertyState(state, index)
-    const { buildCost, mortgage } = propertyAt(index)
-    return sum + (buildings * buildCost) / 2 + (mortgaged ? 0 : mortgage)
+    const { buildings } = getPropertyState(state, index)
+    return sum + (buildings * propertyAt(index).buildCost) / 2 + salePrice(state, index)
   }, 0)
 }
 

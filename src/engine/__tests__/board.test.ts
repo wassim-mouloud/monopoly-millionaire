@@ -56,6 +56,8 @@ describe('createGame', () => {
   })
 
   it('accepts only 2-4 players', () => {
+    expect(createGame(players, 1, 500_000).players.every((one) => one.cash === 500_000)).toBe(true)
+    for (const cash of [0, 99_000, 1_000_000, 200_500, NaN]) expect(() => createGame(players, 1, cash)).toThrow()
     expect(() => createGame(players.slice(0, 1), 1)).toThrow()
     expect(() => createGame([...players, ...players, ...players], 1)).toThrow()
   })

@@ -1,4 +1,5 @@
 import { t } from '../i18n/t.ts'
+import { ChevronRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { PROPERTY_INDEXES, propertyAt } from '../engine/board.ts'
@@ -6,7 +7,7 @@ import { HOTEL_LEVEL } from '../engine/constants.ts'
 import { ownedBy } from '../engine/rules.ts'
 import type { GameState, PlayerId } from '../engine/types.ts'
 import { Buildings } from './Buildings.tsx'
-import { buildStatus, colorProgress, tradeStatus, tradeTargets } from './holdings.ts'
+import { buildStatus, colorProgress, sellStatus, tradeStatus, tradeTargets } from './holdings.ts'
 import { PropertyArt } from './PropertyArt.tsx'
 import { GROUP_COLORS } from './theme.ts'
 
@@ -18,12 +19,14 @@ interface Props {
   me: PlayerId
   onBuild: () => void
   onTrade: () => void
+  onSell: () => void
 }
 
 /** Build and Trade as two small pictures of what they'd do for you right now. */
-export function ManageTiles({ game, me, onBuild, onTrade }: Props) {
+export function ManageTiles({ game, me, onBuild, onTrade, onSell }: Props) {
   const site = colorProgress(game, me)[0]?.group[0] ?? DEAREST
-  const mine = ownedBy(game, me).at(-1) ?? CHEAPEST
+  const owned = ownedBy(game, me)
+  const mine = owned.at(-1) ?? CHEAPEST
   const theirs = tradeTargets(game, me)[0]?.index ?? DEAREST
 
   return (
@@ -44,6 +47,24 @@ export function ManageTiles({ game, me, onBuild, onTrade }: Props) {
         <MiniDeed index={mine} from={{ x: -17, rotate: -9 }} to={{ x: -24, rotate: -13 }} />
         <MiniDeed index={theirs} from={{ x: 17, rotate: 9 }} to={{ x: 24, rotate: 13 }} />
       </Tile>
+      {owned.length > 0 && (
+        <button
+          type="button"
+          onClick={onSell}
+          className="col-span-2 flex items-center gap-3 overflow-hidden rounded-lg bg-onyx pr-2.5 text-left ring-1 ring-bone/30 transition-shadow hover:ring-ivory/80"
+        >
+          <span aria-hidden className="relative block h-13 w-20 shrink-0 overflow-hidden short:h-11">
+            <PropertyArt index={mine} className="absolute inset-0 h-full w-full" />
+            <span className="absolute inset-x-0 top-0 block h-1.5" style={{ backgroundColor: GROUP_COLORS[propertyAt(mine).group] }} />
+            <span className="absolute inset-0 bg-linear-to-r from-transparent to-onyx" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-lg leading-tight text-ivory short:text-base">{t('Sell')}</span>
+            <span className="block text-xs leading-snug text-mist">{sellStatus(game, me)}</span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-bone" aria-hidden />
+        </button>
+      )}
     </div>
   )
 }

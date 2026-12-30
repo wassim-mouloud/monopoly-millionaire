@@ -38,9 +38,9 @@ function checkInvariants(state: GameState): void {
   if (problems.length > 0) throw new Error(`Turn ${state.turn}: ${problems.join(', ')}`)
 }
 
-function playOut(playerCount: number, seed: number): GameState {
+function playOut(playerCount: number, seed: number, cash?: number): GameState {
   const names = ['Ada', 'Bot', 'Cy', 'Dot'].slice(0, playerCount)
-  let state = createGame(names.map((name) => ({ name, isAI: true })), seed)
+  let state = createGame(names.map((name) => ({ name, isAI: true })), seed, cash)
   for (let step = 0; step < 20_000; step++) {
     if (state.phase === 'GAME_OVER') return state
     const action = chooseAiAction(state)
@@ -60,6 +60,10 @@ describe('AI self-play', () => {
     }
   })
 
+  it.each([100_000, 750_000])('finishes legal games that start with %i', (cash) => {
+    for (let seed = 1; seed <= 15; seed++) expect(playOut(3, seed, cash).winner).not.toBeNull()
+  })
+
   it('is deterministic', () => {
     expect(playOut(3, 99)).toEqual(playOut(3, 99))
   })
@@ -71,6 +75,15 @@ describe('AI decisions', () => {
     expect(isAiTurn(state)).toBe(false)
     player(state, 0).isAI = true
     expect(isAiTurn(state)).toBe(true)
+  })
+
+  it('sells its cities once that wins the game, and not before', () => {
+    const state = newGame()
+    give(state, 0, FORTUNE_VALLEY)
+    player(state, 0).cash = 860_000
+    expect(chooseAiAction(state).type).toBe('ROLL_DICE')
+    player(state, 0).cash = 880_000
+    expect(chooseAiAction(state)).toEqual({ type: 'SELL_PROPERTY', property: FORTUNE_VALLEY })
   })
 
   it('never depends on hidden information', () => {

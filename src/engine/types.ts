@@ -145,6 +145,8 @@ export interface Debt {
 export type Resume = 'SPACE_ACTION' | 'FINISH_SPACE' | 'MOVE_DICE'
 
 export interface GameState {
+  /** House rule, agreed before the game: do players in Kharrouba still collect rent? */
+  jailRent: boolean
   phase: Phase
   players: Player[]
   currentPlayer: PlayerId
@@ -204,5 +206,7 @@ export type GameAction =
   | { type: 'UNMORTGAGE'; property: number }
   | { type: 'SELL_BUILDING'; property: number }
   | { type: 'MORTGAGE'; property: number }
+  /** Back to the bank, for good. */
+  | { type: 'SELL_PROPERTY'; property: number }
   | { type: 'DECLARE_BANKRUPTCY' }
   | { type: 'END_TURN' }

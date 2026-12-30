@@ -1,6 +1,6 @@
 import { t } from '../i18n/t.ts'
 import { groupOf, PROPERTY_INDEXES, propertyAt } from '../engine/board.ts'
-import { canBuild, canTransfer, getPropertyState, ownedBy } from '../engine/rules.ts'
+import { canBuild, canTransfer, getPropertyState, liquidationValue, ownedBy } from '../engine/rules.ts'
 import type { GameState, PlayerId, TradeSide } from '../engine/types.ts'
 
 export interface ColorProgress {
@@ -48,6 +48,12 @@ export function tradeStatus(game: GameState, id: PlayerId): { text: string; read
   if (best.completes) return { text: t('{city} completes a color', { city: propertyAt(best.index).name }), ready: true }
   const count = targets.length
   return { text: t(count === 1 ? 'Rivals hold {count} city' : 'Rivals hold {count} cities', { count }), ready: false }
+}
+
+/** One short line for the Sell tile. */
+export function sellStatus(game: GameState, id: PlayerId): string {
+  if (ownedBy(game, id).length === 0) return t('No city to sell yet')
+  return t('Up to {amount} for everything', { amount: `M${liquidationValue(game, id) / 1_000}k` })
 }
 
 /** Cash plus deeds at list price, less any mortgage. */

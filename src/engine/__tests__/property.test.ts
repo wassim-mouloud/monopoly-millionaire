@@ -175,7 +175,7 @@ describe('debt, mortgages and bankruptcy', () => {
     return run(landOn(state, FORTUNE_VALLEY), { type: 'PAY_RENT' })
   }
 
-  it('only allows selling and mortgaging while unable to pay', () => {
+  it('only allows mortgaging while unable to pay', () => {
     const state = newGame()
     give(state, 0, PLATINUM_POINT)
     expectRejected(state, { type: 'MORTGAGE', property: PLATINUM_POINT })
@@ -189,6 +189,57 @@ describe('debt, mortgages and bankruptcy', () => {
     const paid = run(state, { type: 'MORTGAGE', property: PLATINUM_POINT })
     expect(property(paid, PLATINUM_POINT).mortgaged).toBe(true)
     expect(paid.players.map((p) => p.cash)).toEqual([5_000, 437_000, 372_000])
+    expect(paid.phase).toBe('TURN_END')
+  })
+
+  it('sells a city to the bank for 75%, on your own turn only', () => {
+    const state = newGame()
+    give(state, 0, FORTUNE_VALLEY)
+    give(state, 1, PLATINUM_POINT)
+    expectRejected(state, { type: 'SELL_PROPERTY', property: PLATINUM_POINT })
+    const sold = run(state, { type: 'SELL_PROPERTY', property: FORTUNE_VALLEY })
+    expect(property(sold, FORTUNE_VALLEY).owner).toBeNull()
+    expect(player(sold, 0).cash).toBe(372_000 + 128_000)
+    expect(sold.phase).toBe('PRE_ROLL')
+    expect(landOn(sold, FORTUNE_VALLEY).spaceAction).toMatchObject({ kind: 'BUY', property: FORTUNE_VALLEY })
+    expectRejected(run(state, { type: 'ROLL_DICE' }), { type: 'SELL_PROPERTY', property: FORTUNE_VALLEY })
+  })
+
+  it('takes the mortgage off the sale price', () => {
+    const state = newGame()
+    give(state, 0, FORTUNE_VALLEY)
+    property(state, FORTUNE_VALLEY).mortgaged = true
+    const sold = run(state, { type: 'SELL_PROPERTY', property: FORTUNE_VALLEY })
+    expect(player(sold, 0).cash).toBe(372_000 + 128_000 - 65_000)
+    expect(property(sold, FORTUNE_VALLEY)).toMatchObject({ owner: null, mortgaged: false })
+  })
+
+  it('sells the buildings of a color before any of its cities', () => {
+    const state = newGame()
+    give(state, 0, MOTOR_DRIVE, BARGAIN_ROW)
+    property(state, MOTOR_DRIVE).buildings = 1
+    expectRejected(state, { type: 'SELL_PROPERTY', property: BARGAIN_ROW })
+    const sold = run(
+      state,
+      { type: 'SELL_BUILDING', property: MOTOR_DRIVE },
+      { type: 'SELL_PROPERTY', property: BARGAIN_ROW },
+    )
+    expect(player(sold, 0).cash).toBe(372_000 + 5_000 + 11_000)
+  })
+
+  it('wins on the spot when a sale reaches the million', () => {
+    const state = newGame()
+    give(state, 0, FORTUNE_VALLEY)
+    player(state, 0).cash = 900_000
+    const sold = run(state, { type: 'SELL_PROPERTY', property: FORTUNE_VALLEY })
+    expect(sold).toMatchObject({ phase: 'GAME_OVER', winner: 0, winReason: 'MILLION' })
+  })
+
+  it('pays a debt by selling a city', () => {
+    const state = inDebt((s) => give(s, 0, PLATINUM_POINT))
+    const paid = run(state, { type: 'SELL_PROPERTY', property: PLATINUM_POINT })
+    expect(property(paid, PLATINUM_POINT).owner).toBeNull()
+    expect(player(paid, 0).cash).toBe(10_000 + 116_000 - 65_000)
     expect(paid.phase).toBe('TURN_END')
   })
 

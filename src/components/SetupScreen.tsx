@@ -1,6 +1,7 @@
 import { t, tr } from '../i18n/t.ts'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { STARTING_CASH } from '../engine/constants.ts'
 import type { PlayerConfig } from '../engine/setup.ts'
 import { FLEETS, freshFleet } from '../fleets.ts'
 import type { Fleet } from '../fleets.ts'
@@ -8,19 +9,23 @@ import { createTable, forgetInvitation, joinTable, returnToSeat, useOnlineStore 
 import { BoxLid } from './BoxLid.tsx'
 import { Button } from './Button.tsx'
 import { Emblem, Wordmark } from './Emblem.tsx'
+import { JailRentSwitch } from './JailRentSwitch.tsx'
 import { LanguageSwitch } from './LanguageSwitch.tsx'
 import { MoverIcon } from './MoverIcon.tsx'
 import { useViewStore } from './scene/viewStore.ts'
+import { StartingCash } from './StartingCash.tsx'
 import { MOVER_NAMES, playerColor } from './theme.ts'
 
 const RIVALS = ['Victoria', 'Sterling', 'Margaux']
 const FLEET_LABELS = { CARS: 'Cars', MOTOS: 'Motorcycles', BOATS: 'Boats', PLANES: 'Planes' } as const satisfies Record<Fleet, string>
 
-export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fleets: Fleet[]) => void }) {
+export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fleets: Fleet[], startingCash: number, jailRent: boolean) => void }) {
   const flat = useViewStore((view) => view.flat)
   const [name, setName] = useState('')
   const [rivals, setRivals] = useState(2)
   const [fleet, setFleet] = useState<Fleet>('CARS')
+  const [cash, setCash] = useState<number>(STARTING_CASH)
+  const [jailRent, setJailRent] = useState(true)
   const [friends, setFriends] = useState(false)
   const { invitation, canReturn, busy, problem } = useOnlineStore()
 
@@ -30,24 +35,24 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
     const bots = RIVALS.slice(0, rivals).map((rival) => ({ name: rival, isAI: true }))
     const fleets = [fleet]
     for (const _ of bots) fleets.push(freshFleet(fleets))
-    onStart([{ name: name.trim() || t('Player 1'), isAI: false }, ...bots], fleets)
+    onStart([{ name: name.trim() || t('Player 1'), isAI: false }, ...bots], fleets, cash, jailRent)
   }
 
   return (
     <BoxLid>
         <form
-          className="onyx rounded-lg px-6 py-4 sm:px-10"
+          className="onyx rounded-lg px-6 py-4 sm:px-10 short:py-2"
           onSubmit={(event) => {
             event.preventDefault()
             start()
           }}
         >
           <LanguageSwitch />
-          <Emblem className="mx-auto mb-1.5 w-16" />
-          <h1 className="text-center font-display text-4xl leading-[0.95] font-semibold text-ivory">
+          <Emblem className="mx-auto mb-1.5 w-16 [@media(max-height:860px)]:hidden" />
+          <h1 className="text-center font-display text-4xl leading-[0.95] font-semibold text-ivory short:text-3xl">
             <Wordmark />
           </h1>
-          <p className="mt-2.5 text-center">
+          <p className="mt-2.5 text-center short:mt-1">
             {invitation ? t("You're invited to a game with friends.") : t('Be the first to hold M1,000,000 in cash.')}
           </p>
           {flat && (
@@ -87,6 +92,7 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
           )}
 
           {!invitation && !friends && (
+            <div className="grid gap-x-5 sm:grid-cols-[2fr_3fr]">
           <Choice legend={t('Rivals')}>
             {[1, 2, 3].map((count) => (
               <Button
@@ -100,7 +106,10 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
               </Button>
             ))}
           </Choice>
+              <StartingCash value={cash} onChange={setCash} />
+            </div>
           )}
+          {!invitation && !friends && <JailRentSwitch on={jailRent} onChange={setJailRent} />}
 
           <Choice legend={t('How will you travel?')} grid>
             {FLEETS.map((option) => (
@@ -121,7 +130,7 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
             ))}
           </Choice>
 
-          <p aria-live="polite" className="mt-2 text-center text-sm text-mist">
+          <p aria-live="polite" className="mt-2 text-center text-sm text-mist short:hidden">
             {Object.values(MOVER_NAMES[fleet]).map(tr).join(' → ')}
           </p>
 
@@ -146,7 +155,7 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
 
 function Choice({ legend, grid = false, children }: { legend: string; grid?: boolean; children: ReactNode }) {
   return (
-    <fieldset className="mt-3">
+    <fieldset className="mt-3 short:mt-2">
       <legend className="mb-1 font-medium">{legend}</legend>
       <div className={grid ? 'grid grid-cols-2 gap-2' : 'flex gap-2'}>{children}</div>
     </fieldset>

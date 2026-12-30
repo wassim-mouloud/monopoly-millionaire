@@ -2,13 +2,15 @@ import { t } from '../i18n/t.ts'
 import { Check, Copy, Crown, Minus, Plus, Share2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../engine/constants.ts'
-import { inviteLink, leaveTable, setRivals, startOnline, useOnlineStore } from '../online/onlineStore.ts'
+import { inviteLink, leaveTable, setJailRent, setRivals, setStartingCash, startOnline, useOnlineStore } from '../online/onlineStore.ts'
 import type { TableInfo } from '../online/protocol.ts'
 import { BoxLid } from './BoxLid.tsx'
 import { Button } from './Button.tsx'
+import { JailRentSwitch } from './JailRentSwitch.tsx'
 import { LanguageSwitch } from './LanguageSwitch.tsx'
 import { MoverIcon } from './MoverIcon.tsx'
-import { playerColor } from './theme.ts'
+import { StartingCash } from './StartingCash.tsx'
+import { money, playerColor } from './theme.ts'
 
 /** Who's at the table, and how to get the others there. */
 export function Lobby({ table }: { table: TableInfo }) {
@@ -16,6 +18,7 @@ export function Lobby({ table }: { table: TableInfo }) {
   const { seats, you, host } = table
   const hosting = you === host
   const rivals = seats.filter((seat) => seat.computer).length
+  const [cash, setCash] = useState(table.cash)
   const enough = seats.length >= MIN_PLAYERS
 
   return (
@@ -58,6 +61,24 @@ export function Lobby({ table }: { table: TableInfo }) {
               </Button>
             </span>
           </div>
+        )}
+
+        {hosting ? (
+          <>
+            <StartingCash value={cash} onChange={setCash} onSettled={(amount) => amount !== table.cash && setStartingCash(amount)} />
+            <JailRentSwitch on={table.jailRent} onChange={setJailRent} />
+          </>
+        ) : (
+          <>
+            <p className="mt-4 flex items-baseline justify-between">
+              {t('Starting cash')}
+              <span className="font-display text-xl text-ivory">{money(table.cash)}</span>
+            </p>
+            <p className="mt-2 flex items-baseline justify-between gap-3">
+              {t('Collect rent while in Kharrouba')}
+              <span className="text-ivory">{table.jailRent ? t('Yes') : t('No')}</span>
+            </p>
+          </>
         )}
 
         {hosting ? (

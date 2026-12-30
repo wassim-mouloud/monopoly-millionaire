@@ -8,7 +8,7 @@ import { ExtrudeGeometry, MathUtils, PlaneGeometry, ShaderChunk, Shape, Vector2 
 import type { Group, MeshStandardMaterial, Texture } from 'three'
 import { BOARD, PROPERTY_INDEXES } from '../../engine/board.ts'
 import { HOTEL_LEVEL } from '../../engine/constants.ts'
-import { getRent } from '../../engine/rules.ts'
+import { rentDue } from '../../engine/rules.ts'
 import type { DeckName, GameState } from '../../engine/types.ts'
 import { SPAN, tileAt, tilePoint, tileRect } from '../geometry.ts'
 import { money, playerColor } from '../theme.ts'
@@ -143,7 +143,7 @@ export function HoveredSpace({ game }: { game: GameState }) {
       : owner
         ? property?.mortgaged
           ? `${owner.name}, ${t('mortgaged')}`
-          : t('{name}, rent {amount}', { name: owner.name, amount: money(getRent(game, index)) })
+          : t('{name}, rent {amount}', { name: owner.name, amount: money(rentDue(game, index)) })
         : t('For sale, {price}', { price: money(space.price) })
   return (
     <group position={[x, 0, z]}>

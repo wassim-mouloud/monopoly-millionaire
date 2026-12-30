@@ -18,7 +18,7 @@ import { money, MOVER_NAMES, playerColor } from './theme.ts'
 import { TitleDeed } from './TitleDeed.tsx'
 import { TurnScene } from './TurnScene.tsx'
 
-export type OpenPanel = { kind: 'TRADE' } | { kind: 'DEAL'; cardId: string } | null
+export type OpenPanel = { kind: 'TRADE' } | { kind: 'SELL' } | { kind: 'DEAL'; cardId: string } | null
 
 export interface StageProps {
   game: GameState
@@ -93,6 +93,7 @@ function Prompt(props: StageProps & { mine: boolean }) {
       me={player.id}
       onBuild={() => dispatch({ type: 'OPEN_BUILD' })}
       onTrade={() => setPanel({ kind: 'TRADE' })}
+      onSell={() => setPanel({ kind: 'SELL' })}
     />
   )
   /** A moment with no card or deed to show gets a picture of the place instead. */

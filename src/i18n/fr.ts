@@ -11,6 +11,11 @@ export const FR = {
   'Friends online': 'Des amis en ligne',
   'The computer': 'L’ordinateur',
   Rivals: 'Adversaires',
+  'Starting cash': 'Argent de départ',
+  'Back to {amount}': 'Revenir à {amount}',
+  'Collect rent while in Kharrouba': 'Toucher ses loyers à Kharrouba',
+  Yes: 'Oui',
+  No: 'Non',
   'How will you travel?': 'Comment voyagez-vous ?',
   Cars: 'Voitures',
   Motorcycles: 'Motos',
@@ -181,13 +186,29 @@ export const FR = {
   'the bank': 'la banque',
   'You owe {name} {debt} and hold {cash}. Raise {rest} more.': 'Vous devez {debt} (à payer : {name}) et vous avez {cash}. Il manque {rest}.',
   'Raise the money': 'Trouvez l’argent',
-  'Mortgage for {amount}': 'Hypothéquer : {amount}',
   'Sell building for {amount}': 'Vendre un bâtiment : {amount}',
-  'Sell a building': 'Vendre un bâtiment',
+  'Building +{amount}': 'Bâtiment +{amount}',
+  'Mortgage +{amount}': 'Hypothéquer +{amount}',
+  'Sell +{amount}': 'Vendre +{amount}',
   'Offer a trade': 'Proposer un échange',
   'Declare bankruptcy': 'Déclarer faillite',
   "Selling everything to the bank won't cover this. A trade or a Secret Stash still could.":
     'Tout vendre à la banque ne suffira pas. Un échange ou une Cagnotte secrète pourrait encore vous sauver.',
+
+  // Sell
+  Sell: 'Vendre',
+  'No city to sell yet': 'Aucune ville à vendre',
+  'Up to {amount} for everything': 'Jusqu’à {amount} pour tout',
+  'The bank pays 75% of the price, and the city goes back on sale. A rival may pay more.':
+    'La banque paie 75 % du prix et la ville est remise en vente. Un rival paiera peut-être plus.',
+  'Full color': 'Couleur complète',
+  'Sell {city} for {amount}': 'Vendre {city} pour {amount}',
+  'Confirm: sell {city} for {amount}': 'Confirmer : vendre {city} pour {amount}',
+  'Confirm +{amount}': 'Confirmer +{amount}',
+  'Sell and win': 'Vendre et gagner',
+  'Sell the buildings of this color first': 'Vendez d’abord les bâtiments de cette couleur',
+  'You have no city to sell yet.': 'Vous n’avez pas encore de ville à vendre.',
+  'Sell to a rival': 'Vendre à un rival',
 
   // Build
   Build: 'Construire',

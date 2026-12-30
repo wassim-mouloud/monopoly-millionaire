@@ -2,7 +2,7 @@ import { freshFleet } from '../fleets.ts'
 import { nextStep } from '../components/pacing.ts'
 import { pace } from '../components/timing.ts'
 import { chooseAiAction } from '../engine/aiPlayer.ts'
-import { MAX_PLAYERS, MIN_PLAYERS } from '../engine/constants.ts'
+import { MAX_PLAYERS, MIN_PLAYERS, STARTING_CASH } from '../engine/constants.ts'
 import { gameReducer } from '../engine/gameReducer.ts'
 import { getActivePlayer } from '../engine/rules.ts'
 import { createGame } from '../engine/setup.ts'
@@ -40,6 +40,8 @@ export class Table {
   private readonly newSeed: () => number
   private seats: Seat[] = []
   private host = 0
+  private cash: number = STARTING_CASH
+  private jailRent = true
   private game: GameState | null = null
   private fast = false
   private version = 0
@@ -109,6 +111,18 @@ export class Table {
       case 'rivals':
         if (index === this.host && !this.game) this.setRivals(message.count)
         break
+      case 'cash':
+        if (index === this.host && !this.game) {
+          this.cash = message.amount
+          this.tellTable()
+        }
+        break
+      case 'jailRent':
+        if (index === this.host && !this.game) {
+          this.jailRent = message.on
+          this.tellTable()
+        }
+        break
       case 'start':
         if (index === this.host && !this.game) this.start()
         break
@@ -169,6 +183,8 @@ export class Table {
     this.game = createGame(
       this.seats.map(({ name, key }) => ({ name, isAI: key === null })),
       this.newSeed(),
+      this.cash,
+      this.jailRent,
     )
     this.version += 1
     this.tellTable()
@@ -250,7 +266,7 @@ export class Table {
     this.seats.forEach((seat, you) =>
       seat.line?.send({
         type: 'table',
-        table: { code: this.code, seats, you, host: this.host, playing: this.game !== null },
+        table: { code: this.code, seats, you, host: this.host, cash: this.cash, jailRent: this.jailRent, playing: this.game !== null },
       }),
     )
   }

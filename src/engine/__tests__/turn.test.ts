@@ -183,6 +183,29 @@ describe('GO and mover upgrades', () => {
   })
 })
 
+describe('rent for a player in jail', () => {
+  const visit = (jailRent: boolean, inJail: boolean) => {
+    const state = newGame()
+    state.jailRent = jailRent
+    give(state, 1, FORTUNE_VALLEY)
+    Object.assign(player(state, 1), { inJail, position: JAIL })
+    return landOn(state, FORTUNE_VALLEY)
+  }
+
+  it('is due by default', () => {
+    expect(newGame().jailRent).toBe(true)
+    expect(visit(true, true).spaceAction).toMatchObject({ kind: 'RENT', owner: 1 })
+  })
+
+  it('is waived when the table chose so, until they are out', () => {
+    const free = visit(false, true)
+    expect(free).toMatchObject({ phase: 'TURN_END', spaceAction: null })
+    expect(free.log.at(-1)?.text).toBe('Bob collects no rent in Kharrouba')
+    expect(free.players.map((one) => one.cash)).toEqual([372_000, 372_000])
+    expect(visit(false, false).spaceAction).toMatchObject({ kind: 'RENT', owner: 1 })
+  })
+})
+
 describe('jail', () => {
   const jailed = () => {
     const state = newGame()

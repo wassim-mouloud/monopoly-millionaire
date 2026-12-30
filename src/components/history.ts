@@ -15,6 +15,7 @@ const KINDS: readonly (readonly [RegExp, HistoryKind])[] = [
   [/^rolls /, 'ROLL'],
   [/^buys /, 'BUY'],
   [/^owes /, 'PAY'],
+  [/^collects no rent/, 'JAIL'],
   [/^collects /, 'EARN'],
   [/^upgrades /, 'UPGRADE'],
   [/^builds /, 'BUILD'],
