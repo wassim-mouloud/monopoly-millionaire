@@ -1,7 +1,7 @@
 import { t, tr } from '../i18n/t.ts'
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { BOARD, propertyAt } from '../engine/board.ts'
 import { getFortuneCard } from '../engine/cards.ts'
 import { JAIL_FINE, MAX_JAIL_TURNS } from '../engine/constants.ts'
@@ -16,6 +16,7 @@ import { MoverIcon } from './MoverIcon.tsx'
 import { heldCard } from './playable.ts'
 import { money, MOVER_NAMES, playerColor } from './theme.ts'
 import { TitleDeed } from './TitleDeed.tsx'
+import { TurnScene } from './TurnScene.tsx'
 
 export type OpenPanel = { kind: 'TRADE' } | { kind: 'DEAL'; cardId: string } | null
 
@@ -94,33 +95,24 @@ function Prompt(props: StageProps & { mine: boolean }) {
       onTrade={() => setPanel({ kind: 'TRADE' })}
     />
   )
-  const heading = (title: string, note: string) => (
-    <div className="flex items-center gap-3">
-      <span className="grid size-13 shrink-0 place-items-center rounded-full bg-onyx-raised ring-1 ring-bone/30">
-        <MoverIcon fleet={fleets[player.id] ?? 'CARS'} tier={player.tier} color={playerColor(player.id)} className="w-10" />
-      </span>
-      <div className="min-w-0 [&>header]:mb-0">
-        <PanelTitle note={note}>{title}</PanelTitle>
-      </div>
-    </div>
+  /** A moment with no card or deed to show gets a picture of the place instead. */
+  const scene = (title: string, note?: string, more?: Pick<ComponentProps<typeof TurnScene>, 'at' | 'pose'>) => (
+    <TurnScene player={player} fleet={fleets[player.id] ?? 'CARS'} Mover={MoverIcon} title={title} note={note} {...more} />
   )
 
   switch (game.phase) {
     case 'PRE_ROLL':
-      if (!mine) return <PanelTitle>{t("{name}'s turn", { name: player.name })}</PanelTitle>
+      if (!mine) return scene(t("{name}'s turn", { name: player.name }))
       if (player.inJail) {
         const attempt = player.jailTurns + 1
         return (
           <>
-            <PanelTitle
-              note={
+            {scene(
+              t("You're in Kharrouba"),
                 attempt === MAX_JAIL_TURNS
                   ? t('Last attempt: without a double you pay {amount} and move.', { amount: money(JAIL_FINE) })
                   : t('Roll a double to get out. Attempt {attempt} of {max}.', { attempt, max: MAX_JAIL_TURNS })
-              }
-            >
-              {t("You're in Kharrouba")}
-            </PanelTitle>
+            )}
             <Actions>
               <Button disabled={player.cash < JAIL_FINE} onClick={() => dispatch({ type: 'PAY_JAIL_FINE' })}>
                 {t('Pay {amount}', { amount: money(JAIL_FINE) })}
@@ -135,17 +127,20 @@ function Prompt(props: StageProps & { mine: boolean }) {
       }
       return (
         <>
-          {heading(t('Your turn'), game.doublesCount > 0 ? t('You rolled a double, so go again.') : t("You're on {space}.", { space }))}
+          {scene(t('Your turn'), game.doublesCount > 0 ? t('You rolled a double, so go again.') : undefined)}
           {manage}
         </>
       )
 
     case 'ROLLING':
-      return <PanelTitle>{mine ? t('Rolling…') : t('{name} rolls…', { name: player.name })}</PanelTitle>
+      return scene(mine ? t('Rolling…') : t('{name} rolls…', { name: player.name }), undefined, { pose: 'ROLLING' })
 
     case 'MOVING': {
       const target = tr(BOARD[game.movement?.to ?? 0]?.name ?? '')
-      return <PanelTitle note={t('On the way to {space}', { space: target })}>{mine ? t('You move') : t('{name} moves', { name: player.name })}</PanelTitle>
+      return scene(mine ? t('You move') : t('{name} moves', { name: player.name }), t('On the way to {space}', { space: target }), {
+        at: game.movement?.to ?? player.position,
+        pose: 'MOVING',
+      })
     }
 
     case 'PASSING_GO_UPGRADE':
@@ -177,21 +172,18 @@ function Prompt(props: StageProps & { mine: boolean }) {
       return <PanelTitle>{t('Auction in progress')}</PanelTitle>
     case 'TRADE': {
       const proposer = getPlayer(game, game.trade?.from ?? 0)
-      return <PanelTitle>{t('{a} and {b} talk business', { a: proposer.name, b: player.name })}</PanelTitle>
+      return scene(t('{a} and {b} talk business', { a: proposer.name, b: player.name }))
     }
     case 'BUILD':
-      return <PanelTitle>{mine ? t("You're building") : t('{name} is building', { name: player.name })}</PanelTitle>
+      return scene(mine ? t("You're building") : t('{name} is building', { name: player.name }))
     case 'DEBT':
-      return <PanelTitle note={t('Owes {amount}', { amount: money(game.debts[0]?.amount ?? 0) })}>{t('{name} is raising money', { name: player.name })}</PanelTitle>
+      return scene(t('{name} is raising money', { name: player.name }), t('Owes {amount}', { amount: money(game.debts[0]?.amount ?? 0) }))
 
     case 'TURN_END':
-      if (!mine) return <PanelTitle>{t('{name} finishes up', { name: player.name })}</PanelTitle>
+      if (!mine) return scene(t('{name} finishes up', { name: player.name }))
       return (
         <>
-          {heading(
-            game.extraRoll ? t('Double! Roll again') : t('Anything else?'),
-            player.inJail ? t("You're in Kharrouba.") : t("You're on {space}.", { space }),
-          )}
+          {scene(game.extraRoll ? t('Double! Roll again') : t('Anything else?'))}
           {manage}
         </>
       )

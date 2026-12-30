@@ -68,7 +68,7 @@ function Summary({ player, fleet, mine }: { player: Player; fleet: Fleet; mine: 
             {mine && <span className="text-xs text-mist">{t('You')}</span>}
           </p>
           <p className="flex items-center gap-2 text-xs">
-            {player.inJail ? <span className="text-[#ffb4a3]">{t('In Kharrouba')}</span> : <Stars tier={player.tier} />}
+            {player.inJail ? <span className="whitespace-nowrap text-[#ffb4a3]">{t('In Kharrouba')}</span> : <Stars tier={player.tier} />}
             {cards > 0 && (
               <span className="flex items-center gap-0.5 text-mist" title={t('{count} Fortune cards', { count: cards })}>
                 <Gem className="size-3" aria-hidden />

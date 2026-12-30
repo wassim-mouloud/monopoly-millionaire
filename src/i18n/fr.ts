@@ -131,9 +131,7 @@ export const FR = {
   // The turn panel
   'Your turn': 'À vous de jouer',
   "{name}'s turn": 'Au tour de : {name}',
-  "You're on {space}.": 'Vous êtes ici : {space}.',
   "You're in Kharrouba": 'Vous êtes à Kharrouba',
-  "You're in Kharrouba.": 'Vous êtes à Kharrouba.',
   'You rolled a double, so go again.': 'Vous avez fait un double : rejouez.',
   'Last attempt: without a double you pay {amount} and move.': 'Dernier essai : sans double, vous payez {amount} et vous avancez.',
   'Roll a double to get out. Attempt {attempt} of {max}.': 'Faites un double pour sortir. Essai {attempt} sur {max}.',
@@ -185,6 +183,7 @@ export const FR = {
   'Raise the money': 'Trouvez l’argent',
   'Mortgage for {amount}': 'Hypothéquer : {amount}',
   'Sell building for {amount}': 'Vendre un bâtiment : {amount}',
+  'Sell a building': 'Vendre un bâtiment',
   'Offer a trade': 'Proposer un échange',
   'Declare bankruptcy': 'Déclarer faillite',
   "Selling everything to the bank won't cover this. A trade or a Secret Stash still could.":

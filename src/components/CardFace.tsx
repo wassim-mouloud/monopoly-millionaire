@@ -90,7 +90,9 @@ function Front({ kind, photo, title, text, footer, clubCard }: { kind: Kind } & 
       <p className="mt-1 text-xs font-medium">{t(HEADINGS[kind])}</p>
       <div className="my-2 text-stone">
         {kind === 'CHANCE' ? (
-          <span aria-hidden className="block font-display text-5xl leading-none font-semibold text-ink">?</span>
+          <span className="grid size-18 place-items-center rounded-full bg-onyx-deep ring-1 ring-ink/40 ring-offset-2 ring-offset-cream">
+            <ChanceMark className="size-13" />
+          </span>
         ) : (
           <Diamond className="w-14" />
         )}

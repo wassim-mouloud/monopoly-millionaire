@@ -1,4 +1,5 @@
 import { t } from '../i18n/t.ts'
+import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { propertyAt } from '../engine/board.ts'
 import {
@@ -7,6 +8,7 @@ import {
 import type { GameAction, GameState, PlayerId } from '../engine/types.ts'
 import { Buildings } from './Buildings.tsx'
 import { Button } from './Button.tsx'
+import { PropertyArt } from './PropertyArt.tsx'
 import { GROUP_COLORS, money } from './theme.ts'
 
 export function PanelTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
@@ -30,7 +32,10 @@ export function PropertyRow({ game, index, note, children }: RowProps) {
   const { buildings } = getPropertyState(game, index)
   return (
     <li className="flex min-h-13 items-center gap-2 border-b border-bone/15 py-1.5">
-      <span className="h-8 w-2 shrink-0 rounded-sm" style={{ backgroundColor: GROUP_COLORS[group] }} />
+      <span className="block w-13 shrink-0 overflow-hidden rounded ring-1 ring-bone/30">
+        <span className="block h-1.5" style={{ backgroundColor: GROUP_COLORS[group] }} />
+        <PropertyArt index={index} className="block h-8 w-full" />
+      </span>
       <span className="min-w-0 flex-1 text-sm leading-tight">
         <span className="flex items-center gap-2">
           <span className="truncate">{name}</span>
@@ -66,21 +71,25 @@ export function DebtPanel({ game, me, dispatch, onTrade }: DebtProps) {
       >
         {t('Raise the money')}
       </PanelTitle>
+      <div aria-hidden className="mb-2 h-2 overflow-hidden rounded-full bg-onyx-raised">
+        <motion.span className="satin block h-full rounded-full" initial={false} animate={{ width: `${Math.min(1, cash / debt.amount) * 100}%` }} />
+      </div>
       <ul>
         {assets.map((index) => {
           const { mortgage, buildCost } = propertyAt(index)
           return (
-            <PropertyRow key={index} game={game} index={index}>
+            <PropertyRow key={index} game={game} index={index} note={canMortgage(game, me, index) ? t('Mortgage') : t('Sell a building')}>
               {canMortgage(game, me, index) ? (
-                <Button onClick={() => dispatch({ type: 'MORTGAGE', property: index })}>
-                  {t('Mortgage for {amount}', { amount: money(mortgage) })}
+                <Button aria-label={t('Mortgage for {amount}', { amount: money(mortgage) })} onClick={() => dispatch({ type: 'MORTGAGE', property: index })}>
+                  +{money(mortgage)}
                 </Button>
               ) : (
                 <Button
+                  aria-label={t('Sell building for {amount}', { amount: money(buildCost / 2) })}
                   disabled={!canSellBuilding(game, me, index)}
                   onClick={() => dispatch({ type: 'SELL_BUILDING', property: index })}
                 >
-                  {t('Sell building for {amount}', { amount: money(buildCost / 2) })}
+                  +{money(buildCost / 2)}
                 </Button>
               )}
             </PropertyRow>

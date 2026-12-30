@@ -1,11 +1,11 @@
 import { cardText, t } from '../i18n/t.ts'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Gem } from 'lucide-react'
 import { useState } from 'react'
 import { getFortuneCard } from '../engine/cards.ts'
 import { getPlayer } from '../engine/rules.ts'
 import type { FortuneCard, GameAction, GameState, PlayerId } from '../engine/types.ts'
 import { Button } from './Button.tsx'
+import { Diamond } from './Diamond.tsx'
 import { picture, slotFor } from './pictures.ts'
 import { playability } from './playable.ts'
 import type { OpenPanel } from './Stage.tsx'
@@ -123,14 +123,15 @@ function FannedCard({ card, offset, overlap, playable, selected, onSelect }: Fan
         type="button"
         aria-expanded={selected}
         onClick={onSelect}
-        className={`card-stock flex h-32 w-[88px] flex-col items-center overflow-hidden rounded-lg text-center text-ink ${playable ? 'outline-2 outline-bone drop-shadow-[0_0_7px_rgb(241_233_218/0.3)]' : ''} ${photo ? '' : 'px-1.5 pt-2.5'}`}
+        className={`card-stock relative flex h-32 w-[88px] flex-col items-center overflow-hidden rounded-lg text-center text-ink ${playable ? 'outline-2 outline-bone drop-shadow-[0_0_7px_rgb(241_233_218/0.3)]' : ''} ${photo ? '' : 'px-1.5 pt-2.5'}`}
       >
         {photo ? (
           <img src={photo} alt={cardText(card).title} className="size-full object-cover object-top" />
         ) : (
           <>
             <span className="font-display text-[15px] leading-tight font-semibold">{cardText(card).title}</span>
-            <Gem className="mt-3 text-stone" aria-hidden />
+            <Diamond className="mt-2.5 w-11" />
+            <span aria-hidden className="pointer-events-none absolute inset-1 rounded-[5px] border border-stone/50" />
           </>
         )}
         <span className="sr-only">{playable ? t('Can be played now') : t('Not playable yet')}</span>

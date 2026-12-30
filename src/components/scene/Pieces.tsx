@@ -2,7 +2,7 @@ import { FLEETS } from '../../fleets.ts'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { MathUtils, Object3D, Quaternion, SphereGeometry, Vector3 } from 'three'
+import { MathUtils, Object3D, Vector2, Quaternion, SphereGeometry, Vector3 } from 'three'
 import type { Group, InstancedMesh, Mesh } from 'three'
 import { RoundedBox } from '@react-three/drei'
 import type { BillStack } from '../../engine/money.ts'
@@ -11,7 +11,7 @@ import type { Fleet } from '../../store/gameStore.ts'
 import { BANK_SPOTS, pathBetween, tilePoint, tileRect } from '../geometry.ts'
 import { playerColor } from '../theme.ts'
 import { DICE_MS, moveDuration, pace } from '../timing.ts'
-import { Gold, Slab, usePainted } from './materials.tsx'
+import { Slab, usePainted } from './materials.tsx'
 import { bounceOut, clamp01, cubeLift, DIE_FACES, dieRest, easeInOut, easeOut, prefersStill, useAppear } from './motion.ts'
 import { BASE_RADIUS, MoverModel } from './MoverModel.tsx'
 import { billTexture } from './paint.tsx'
@@ -182,6 +182,11 @@ function Arrival({ tier, children }: { tier: number; children: ReactNode }) {
 
 const dummy = new Object3D()
 
+/** Half a coin seen from the side: a sunken face inside a raised rim. */
+const COIN = [[0, -0.007], [0.062, -0.007], [0.068, -0.014], [0.088, -0.014], [0.088, 0.014], [0.068, 0.014], [0.062, 0.007], [0, 0.007]].map(
+  ([x = 0, y = 0]) => new Vector2(x, y),
+)
+
 /** Gold coins thrown up from a point, tumbling back down. */
 export function CoinBurst({ count, spread = 1.3 }: { count: number; spread?: number }) {
   const ref = useRef<InstancedMesh>(null)
@@ -215,8 +220,8 @@ export function CoinBurst({ count, spread = 1.3 }: { count: number; spread?: num
   })
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, count]} castShadow frustumCulled={false}>
-      <cylinderGeometry args={[0.075, 0.075, 0.016, 20]} />
-      <Gold />
+      <latheGeometry args={[COIN, 28]} />
+      <meshStandardMaterial color="#d9a441" metalness={0.45} roughness={0.42} emissive="#6b4310" emissiveIntensity={0.55} />
     </instancedMesh>
   )
 }

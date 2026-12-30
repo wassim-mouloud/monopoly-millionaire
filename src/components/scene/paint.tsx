@@ -1,6 +1,5 @@
 import { isFrench } from '../../i18n/language.ts'
 import { cardText, t, tr } from '../../i18n/t.ts'
-import { CarFront, Grid2x2X } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -16,6 +15,7 @@ import { ChanceRing } from '../ChanceMark.tsx'
 import { ClubArt, oneLine, sideOf, SIDES } from '../ClubCard.tsx'
 import { Diamond, DIAMOND_SHAPE } from '../Diamond.tsx'
 import { Emblem } from '../Emblem.tsx'
+import { CellArt, ParkingArt } from '../CornerArt.tsx'
 import { Officer } from '../Officer.tsx'
 import { DIAMOND_Z, SPAN, tilePoint, tileRect } from '../geometry.ts'
 import { picture, slotFor } from '../pictures.ts'
@@ -115,15 +115,8 @@ const satinSheen = (ctx: Ctx, w: number, h: number) => {
   return sheen
 }
 
-const ICONS = {
-  JAIL: Grid2x2X,
-  FREE_PARKING: CarFront,
-} as const
-
-const icon = (name: keyof typeof ICONS, color: string) => {
-  const Icon = ICONS[name]
-  return drawn(<Icon color={color} strokeWidth={1.6} />, 640, 640)
-}
+/** The corners with a scene of their own; GO is lettering. */
+const CORNERS = { GO_TO_JAIL: Officer, JAIL: CellArt, FREE_PARKING: ParkingArt } as const
 
 const fontsReady = () =>
   Promise.all([`700 40px ${DISPLAY}`, `italic 400 40px ${DISPLAY}`, `500 40px ${SANS}`].map((font) => document.fonts.load(font)))
@@ -199,19 +192,22 @@ async function paintSpecial(ctx: Ctx, u: number, space: Exclude<Space, PropertyS
       ctx.stroke()
     }
   }
-  const officer = space.kind === 'GO_TO_JAIL'
-  const image = space.kind === 'GO_TO_JAIL' ? await drawn(<Officer />, 900, 900) : space.kind === 'CARD' ? await drawn(space.deck === 'CHANCE' ? <ChanceRing /> : <Diamond />, 800, space.deck === 'CHANCE' ? 800 : 800 / DIAMOND_SHAPE) : await icon(space.kind, BONE)
-  const size = (officer ? 1.14 : space.kind === 'CARD' ? 0.8 : 0.72) * u
+  const Corner = space.kind === 'CARD' ? null : CORNERS[space.kind]
+  const chance = space.kind === 'CARD' && space.deck === 'CHANCE'
+  const image = Corner
+    ? await drawn(<Corner />, 900, 900)
+    : await drawn(chance ? <ChanceRing /> : <Diamond />, 800, chance ? 800 : 800 / DIAMOND_SHAPE)
+  const size = (Corner ? 1.14 : 0.8) * u
   return () => {
     const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, h * 0.7)
     glow.addColorStop(0, '#1a1a1b')
     glow.addColorStop(1, '#08080a')
     ctx.fillStyle = glow
     ctx.fillRect(-w / 2, -h / 2, w, h)
-    place(ctx, image, 0, (officer ? -0.14 : -0.2) * u, size)
-    if (space.kind === 'CARD' && space.deck === 'CHANCE') question(ctx, 0, -0.2 * u, 0.6 * size)
+    place(ctx, image, 0, (Corner ? -0.14 : -0.2) * u, size)
+    if (chance) question(ctx, 0, -0.2 * u, 0.6 * size)
     const label = tr(space.name)
-    write(ctx, label, 0, (officer ? 0.61 : 0.42) * u, w * 0.9, 0.15 * u, `500 $ ${SANS}`, CREAM)
+    write(ctx, label, 0, (Corner ? 0.61 : 0.42) * u, w * 0.9, 0.15 * u, `500 $ ${SANS}`, CREAM)
   }
 }
 
@@ -379,8 +375,13 @@ export async function cardFront(cardId: string): Promise<Texture> {
   ctx.strokeStyle = '#8a857a'
   ctx.lineWidth = 6
   ctx.strokeRect(24, 24, CARD_W - 48, CARD_H - 48)
-  write(ctx, title, CARD_W / 2, 170, 400, 62, `700 $ ${DISPLAY}`, INK)
-  write(ctx, text, CARD_W / 2, 430, 400, 40, `500 $ ${SANS}`, INK)
+  ctx.fillStyle = '#0a0a0c'
+  ctx.beginPath()
+  ctx.arc(CARD_W / 2, 140, 74, 0, Math.PI * 2)
+  ctx.fill()
+  question(ctx, CARD_W / 2, 140, 112)
+  write(ctx, title, CARD_W / 2, 290, 400, 54, `700 $ ${DISPLAY}`, INK)
+  write(ctx, text, CARD_W / 2, 480, 400, 40, `500 $ ${SANS}`, INK)
   return toTexture(element)
 }
 

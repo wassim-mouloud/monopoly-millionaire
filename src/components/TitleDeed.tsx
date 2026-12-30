@@ -3,6 +3,7 @@ import { propertyAt } from '../engine/board.ts'
 import { getRent, ownsFullSet } from '../engine/rules.ts'
 import type { GameState } from '../engine/types.ts'
 import { picture, slotFor } from './pictures.ts'
+import { PropertyArt } from './PropertyArt.tsx'
 import { GROUP_COLORS, GROUP_INK, money, playerColor } from './theme.ts'
 
 const PAPER = 'card-stock rounded-md text-ink'
@@ -68,6 +69,7 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
       >
         <h3 className="font-display text-[15px] leading-tight font-semibold">{space.name}</h3>
       </header>
+      {compact && <PropertyArt index={index} className="mt-1 block h-18 w-full rounded-sm short:h-12" />}
       <dl className="mt-1 text-xs leading-[1.45]">
         {rows.map(([label, rent], row) => (
           <div
@@ -82,7 +84,7 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
           <dt>{t('Building')}</dt>
           <dd>{money(space.buildCost)}</dd>
         </div>
-        <div className={`flex justify-between px-1.5 ${compact ? 'short:hidden' : ''}`}>
+        <div className={`flex justify-between px-1.5 ${compact ? 'hidden' : ''}`}>
           <dt>{t('Mortgage')}</dt>
           <dd>{money(space.mortgage)}</dd>
         </div>

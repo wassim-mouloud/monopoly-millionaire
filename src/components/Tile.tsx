@@ -1,10 +1,11 @@
 import { t, tr } from '../i18n/t.ts'
-import { ArrowLeft, CarFront, Grid2x2X } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { BOARD } from '../engine/board.ts'
 import { isFrench } from '../i18n/language.ts'
 import type { GameState, PropertySpace, Space } from '../engine/types.ts'
 import { Buildings } from './Buildings.tsx'
 import { ChanceMark } from './ChanceMark.tsx'
+import { CellArt, ParkingArt } from './CornerArt.tsx'
 import { Diamond } from './Diamond.tsx'
 import { FortuneBadge } from './FortuneBadge.tsx'
 import { Officer } from './Officer.tsx'
@@ -92,7 +93,7 @@ function PropertyFace({ game, index, space }: { game: GameState; index: number; 
         className={`flex min-h-0 min-w-0 flex-1 items-center justify-between px-[4%] ${upright ? (side === 'TOP' ? 'flex-col-reverse pt-[22%] pb-[5%]' : 'flex-col pt-[5%] pb-[22%]') : side === 'LEFT' ? 'flex-row-reverse pl-[13%]' : 'flex-row pr-[13%]'}`}
       >
         <span
-          className={`hidden min-w-0 flex-col text-[1.28cqw] leading-[1.05] font-medium @min-[560px]:flex ${upright ? 'items-center text-center' : `w-[64%] shrink-0 px-[3%] ${side === 'LEFT' ? 'items-end text-right' : 'items-start'}`}`}
+          className={`hidden min-w-0 flex-col leading-[1.05] font-medium @min-[560px]:flex ${upright ? 'items-center text-[1.28cqw] text-center' : `w-[64%] shrink-0 px-[2%] text-[1.12cqw] ${side === 'LEFT' ? 'items-end text-right' : 'items-start'}`}`}
         >
           {space.name}
           {!upright && <Price space={space} />}
@@ -128,7 +129,6 @@ function Price({ space }: { space: PropertySpace }) {
 const LABEL = 'hidden text-center text-[1.2cqw] leading-[1.05] font-medium @min-[560px]:block'
 
 function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
-  const icon = 'h-auto w-[3.6cqw] shrink-0 text-bone'
   const face = 'flex h-full w-full flex-col items-center justify-center gap-[5%] p-[4%]'
   const photo = picture(slotFor.space(space))
   if (photo) return <img src={photo} alt={tr(space.name)} className="size-full object-cover" />
@@ -144,14 +144,14 @@ function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
     case 'JAIL':
       return (
         <div className={face}>
-          <Grid2x2X className={icon} aria-hidden />
+          <CellArt className="min-h-0 w-[72%] flex-1" />
           <span className={LABEL}>{t('Kharrouba / Just Visiting')}</span>
         </div>
       )
     case 'FREE_PARKING':
       return (
         <div className={face}>
-          <CarFront className={icon} aria-hidden />
+          <ParkingArt className="min-h-0 w-[72%] flex-1" />
           <span className={LABEL}>{t('Free Parking')}</span>
         </div>
       )
