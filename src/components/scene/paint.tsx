@@ -1,3 +1,5 @@
+import { isFrench } from '../../i18n/language.ts'
+import { cardText, t, tr } from '../../i18n/t.ts'
 import { CarFront, Grid2x2X } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
@@ -184,8 +186,8 @@ async function paintSpecial(ctx: Ctx, u: number, space: Exclude<Space, PropertyS
     return () => {
       ctx.fillStyle = satinSheen(ctx, w, h)
       ctx.fillRect(-w / 2, -h / 2, w, h)
-      write(ctx, 'Collect your salary', 0, -0.56 * u, 1.5 * u, 0.13 * u, `500 $ ${SANS}`, INK)
-      write(ctx, 'GO', 0, -0.08 * u, w, 0.78 * u, `700 $ ${DISPLAY}`, INK)
+      write(ctx, t('Collect your salary'), 0, -0.56 * u, 1.5 * u, 0.13 * u, `500 $ ${SANS}`, INK)
+      write(ctx, t('GO'), 0, -0.08 * u, w, (isFrench() ? 0.31 : 0.78) * u, `700 $ ${DISPLAY}`, INK)
       ctx.strokeStyle = INK
       ctx.lineWidth = 0.055 * u
       ctx.beginPath()
@@ -208,7 +210,7 @@ async function paintSpecial(ctx: Ctx, u: number, space: Exclude<Space, PropertyS
     ctx.fillRect(-w / 2, -h / 2, w, h)
     place(ctx, image, 0, (officer ? -0.14 : -0.2) * u, size)
     if (space.kind === 'CARD' && space.deck === 'CHANCE') question(ctx, 0, -0.2 * u, 0.6 * size)
-    const label = space.kind === 'JAIL' ? 'Kharrouba / Just Visiting' : space.name
+    const label = tr(space.name)
     write(ctx, label, 0, (officer ? 0.61 : 0.42) * u, w * 0.9, 0.15 * u, `500 $ ${SANS}`, CREAM)
   }
 }
@@ -331,15 +333,16 @@ export async function cardBack(kind: DeckName | 'FORTUNE'): Promise<Texture> {
   ctx.stroke()
   if (kind === 'CHANCE') question(ctx, CARD_W / 2, 310, 250)
   else place(ctx, mark, CARD_W / 2, 310, kind === 'LIFESTYLE' ? 250 : 210)
-  const label = { FORTUNE: 'Fortune', CHANCE: 'Chance', LIFESTYLE: 'Lifestyle' }[kind]
+  const label = t(({ FORTUNE: 'Fortune', CHANCE: 'Chance', LIFESTYLE: 'Lifestyle' } as const)[kind])
   write(ctx, label, CARD_W / 2, 570, CARD_W, 74, `600 $ ${DISPLAY}`, IVORY)
   return toTexture(element)
 }
 
 export async function cardFront(cardId: string): Promise<Texture> {
   await fontsReady()
-  const { title, text } = getCard(cardId)
-  const own = await photo(slotFor.cardFront(title))
+  const card = getCard(cardId)
+  const { title, text } = cardText(card)
+  const own = await photo(slotFor.cardFront(card.title))
   const [element, ctx] = canvas(CARD_W, CARD_H)
   if (own) {
     cover(ctx, own, 0, 0, CARD_W, CARD_H)
@@ -368,7 +371,7 @@ export async function cardFront(cardId: string): Promise<Texture> {
     ctx.lineWidth = 5
     ctx.strokeRect(22, 22, CARD_W - 44, CARD_H - 44)
     write(ctx, title, CARD_W / 2, top + 324, 420, 48, `700 $ ${DISPLAY}`, ink)
-    write(ctx, oneLine(text), CARD_W / 2, top + 462, 410, 36, `500 $ ${SANS}`, ink)
+    write(ctx, oneLine(text), CARD_W / 2, top + 462, 410, text.length > 95 ? 32 : 36, `500 $ ${SANS}`, ink)
     return toTexture(element)
   }
   ctx.fillStyle = CREAM

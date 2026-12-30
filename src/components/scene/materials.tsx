@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BoxGeometry, MeshStandardMaterial, SRGBColorSpace, TextureLoader } from 'three'
 import type { Texture } from 'three'
+import { useLanguage } from '../../i18n/language.ts'
 import { useMemo } from 'react'
 
 export const Gold = ({ dull = false }: { dull?: boolean }) => (
@@ -21,7 +22,12 @@ export const Lit = () => <meshStandardMaterial color="#ffdf9a" emissive="#ffc45a
 /** Loads a painted texture once per key and shares it for the rest of the visit. */
 const shelf = new Map<string, Promise<Texture | null>>()
 
-export function usePainted(key: string | null, paint: () => Promise<Texture>): Texture | null {
+/** Anything with words on it is painted once for each language. */
+const WORDED = /^(board|back|front)-/
+
+export function usePainted(name: string | null, paint: () => Promise<Texture>): Texture | null {
+  const language = useLanguage((store) => store.language)
+  const key = name !== null && WORDED.test(name) ? `${name}-${language}` : name
   const [found, setFound] = useState<{ key: string; texture: Texture | null } | null>(null)
   useEffect(() => {
     if (key === null) return

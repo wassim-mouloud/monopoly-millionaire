@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { useOnlineStore } from '../online/onlineStore.ts'
 
 /** A word about anyone's connection, only when there's something wrong. */
@@ -8,8 +9,8 @@ export function OnlineStatus() {
   return (
     <p role="status" className="mt-2.5 text-sm leading-snug text-[#ffb4a3]">
       {reconnecting
-        ? 'Connection lost. Reconnecting…'
-        : `${away.join(' and ')} lost connection. After 30 seconds the computer takes their turns until they're back.`}
+        ? t('Connection lost. Reconnecting…')
+        : t("{names} lost connection. After 30 seconds the computer takes their turns until they're back.", { names: away.join(', ') })}
     </p>
   )
 }

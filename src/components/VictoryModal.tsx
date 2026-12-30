@@ -1,3 +1,4 @@
+import { t, tr } from '../i18n/t.ts'
 import { motion } from 'framer-motion'
 import { getNetWorth } from '../engine/rules.ts'
 import type { GameState, Player, PlayerId } from '../engine/types.ts'
@@ -26,7 +27,7 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
     )
 
   return (
-    <Modal label="Game over" width="max-w-2xl" onDismiss={onClose} backdrop={<Confetti />}>
+    <Modal label={t('Game over')} width="max-w-2xl" onDismiss={onClose} backdrop={<Confetti />}>
       <header className="text-center">
         <motion.div
           className="mx-auto w-44"
@@ -37,24 +38,24 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
           <MoverIcon fleet={fleet} tier={winner.tier} color={playerColor(winner.id)} />
         </motion.div>
         <h2 className="mt-2 font-display text-5xl leading-none font-semibold text-ivory">
-          {winner.id === me ? 'You win!' : `${winner.name} wins`}
+          {winner.id === me ? t('You win!') : t('{name} wins', { name: winner.name })}
         </h2>
         <p className="mt-2 text-lg">
           {game.winReason === 'MILLION'
-            ? `${exactMoney(winner.cash)} in cash on turn ${game.turn}`
-            : `Last player standing on turn ${game.turn}`}
+            ? t('{cash} in cash on turn {turn}', { cash: exactMoney(winner.cash), turn: game.turn })
+            : t('Last player standing on turn {turn}', { turn: game.turn })}
         </p>
       </header>
       <div className="mt-5 overflow-x-auto">
         <table className="w-full text-right text-sm sm:text-base">
-          <caption className="mb-1 text-left font-display text-xl text-ivory">Net worth</caption>
+          <caption className="mb-1 text-left font-display text-xl text-ivory">{t('Net worth')}</caption>
           <thead className="text-sm text-mist">
             <tr>
-              <th scope="col" className="py-1 text-left font-normal">Player</th>
-              <th scope="col" className="font-normal">Cash</th>
-              <th scope="col" className="font-normal">Deeds</th>
-              <th scope="col" className="font-normal">Buildings</th>
-              <th scope="col" className="font-normal">Total</th>
+              <th scope="col" className="py-1 text-left font-normal">{t('Player')}</th>
+              <th scope="col" className="font-normal">{t('Cash')}</th>
+              <th scope="col" className="font-normal">{t('Deeds')}</th>
+              <th scope="col" className="font-normal">{t('Buildings')}</th>
+              <th scope="col" className="font-normal">{t('Total')}</th>
             </tr>
           </thead>
           <tbody>
@@ -77,7 +78,7 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
                     <span>
                       {player.name}
                       <span className="block text-xs font-normal text-mist">
-                        {player.bankrupt ? 'Bankrupt' : MOVER_NAMES[fleets[player.id] ?? 'CARS'][player.tier]}
+                        {player.bankrupt ? t('Bankrupt') : tr(MOVER_NAMES[fleets[player.id] ?? 'CARS'][player.tier])}
                       </span>
                     </span>
                   </span>
@@ -92,12 +93,12 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
         </table>
       </div>
       <p className="mt-2 text-xs text-mist">
-        Deeds count at list price, less any mortgage. Buildings count at cost.
+        {t('Deeds count at list price, less any mortgage. Buildings count at cost.')}
       </p>
       <ModalActions>
-        <Button onClick={onClose}>See the board</Button>
+        <Button onClick={onClose}>{t('See the board')}</Button>
         <Button variant="primary" className="text-base!" onClick={onPlayAgain}>
-          Play again
+          {t('Play again')}
         </Button>
       </ModalActions>
     </Modal>

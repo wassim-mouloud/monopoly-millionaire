@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Dice as DiceValue } from '../engine/types.ts'
 import { DICE_MS, pace } from './timing.ts'
@@ -44,7 +45,7 @@ export function Dice({ dice, throws, fast }: Props) {
   return (
     <div
       role="img"
-      aria-label={`Dice show ${dice[0]} and ${dice[1]}`}
+      aria-label={t('Dice show {a} and {b}', { a: dice[0], b: dice[1] })}
       className="flex justify-center gap-9 py-3"
     >
       <Die value={dice[0]} throws={throws} fast={fast} spin={1} />

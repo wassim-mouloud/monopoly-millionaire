@@ -1,3 +1,4 @@
+import { t, tr } from '../i18n/t.ts'
 import { motion } from 'framer-motion'
 import { Eye, Gem, Star } from 'lucide-react'
 import { PROPERTY_INDEXES, propertyAt } from '../engine/board.ts'
@@ -13,7 +14,7 @@ import { exactMoney, GROUP_COLORS, GROUP_INK, playerColor, TIER_NAMES } from './
 
 export function Stars({ tier }: { tier: Tier }) {
   return (
-    <span role="img" aria-label={`${tier} star, ${TIER_NAMES[tier]}`} className="flex text-bone">
+    <span role="img" aria-label={t('{tier} star, {name}', { tier, name: tr(TIER_NAMES[tier]) })} className="flex text-bone">
       {Array.from({ length: tier }, (_, n) => (
         <Star key={n} className="size-2.5 fill-current" aria-hidden />
       ))}
@@ -64,21 +65,21 @@ function Summary({ player, fleet, mine }: { player: Player; fleet: Fleet; mine: 
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline gap-1.5 leading-tight font-medium">
             <span className="truncate">{player.name}</span>
-            {mine && <span className="text-xs text-mist">You</span>}
+            {mine && <span className="text-xs text-mist">{t('You')}</span>}
           </p>
           <p className="flex items-center gap-2 text-xs">
-            {player.inJail ? <span className="text-[#ffb4a3]">In Kharrouba</span> : <Stars tier={player.tier} />}
+            {player.inJail ? <span className="text-[#ffb4a3]">{t('In Kharrouba')}</span> : <Stars tier={player.tier} />}
             {cards > 0 && (
-              <span className="flex items-center gap-0.5 text-mist" title={`${cards} Fortune ${cards === 1 ? 'card' : 'cards'}`}>
+              <span className="flex items-center gap-0.5 text-mist" title={t('{count} Fortune cards', { count: cards })}>
                 <Gem className="size-3" aria-hidden />
                 {cards}
-                <span className="sr-only"> Fortune cards</span>
+                <span className="sr-only"> {t('Fortune cards')}</span>
               </span>
             )}
           </p>
         </div>
         <p className="relative text-right text-lg short:text-base leading-tight font-semibold text-ivory">
-          {player.bankrupt ? 'Bankrupt' : <RollingMoney value={player.cash} />}
+          {player.bankrupt ? t('Bankrupt') : <RollingMoney value={player.cash} />}
           <MoneyChange value={player.cash} />
         </p>
       </div>
@@ -86,7 +87,7 @@ function Summary({ player, fleet, mine }: { player: Player; fleet: Fleet; mine: 
         <div className="mt-1 flex items-center gap-2">
           <span
             role="progressbar"
-            aria-label={`${player.name}'s progress to M1,000,000`}
+            aria-label={t("{name}'s progress to M1,000,000", { name: player.name })}
             aria-valuemin={0}
             aria-valuemax={WINNING_CASH}
             aria-valuenow={Math.min(player.cash, WINNING_CASH)}
@@ -99,12 +100,12 @@ function Summary({ player, fleet, mine }: { player: Player; fleet: Fleet; mine: 
               transition={{ type: 'spring', stiffness: 90, damping: 20 }}
             />
           </span>
-          <span className="text-xs text-mist">{left === 0 ? 'Millionaire!' : `${exactMoney(left)} to go`}</span>
+          <span className="text-xs text-mist">{left === 0 ? t('Millionaire!') : t('{amount} to go', { amount: exactMoney(left) })}</span>
           <button
             type="button"
             aria-pressed={lit}
-            aria-label={`Show ${mine ? 'your' : `${player.name}'s`} properties on the board`}
-            title="Show on the board"
+            aria-label={mine ? t('Show your properties on the board') : t("Show {name}'s properties on the board", { name: player.name })}
+            title={t('Show on the board')}
             onClick={() => setSpotlight(lit ? null : player.id)}
             className={`grid -my-1 size-7 shrink-0 place-items-center rounded-md ${lit ? 'satin text-ink' : 'text-mist hover:bg-white/10 hover:text-cream'}`}
           >
@@ -125,7 +126,7 @@ function Sets({ game, player, onInspect }: { game: GameState; player: Player; on
         return (
           <div
             key={group}
-            title={complete ? 'Complete set' : undefined}
+            title={complete ? t('Complete set') : undefined}
             className={`flex gap-0.5 rounded-[5px] p-0.5 ${complete ? 'bg-white/20 ring-2 ring-ivory' : ''}`}
           >
             {indexes.map((index) => (
@@ -154,13 +155,13 @@ function Block({ game, index, group, owned, onInspect }: BlockProps) {
   }
   const { name } = propertyAt(index)
   const { buildings = 0, mortgaged = false } = game.properties[index] ?? {}
-  const built = buildings === HOTEL_LEVEL ? 'hotel' : buildings > 0 ? `${buildings} ${buildings === 1 ? 'house' : 'houses'}` : ''
-  const label = [name, built, mortgaged && 'mortgaged'].filter(Boolean).join(', ')
+  const built = buildings === HOTEL_LEVEL ? t('Hotel') : buildings > 0 ? t(buildings === 1 ? '{count} house' : '{count} houses', { count: buildings }) : ''
+  const label = [name, built, mortgaged && t('mortgaged')].filter(Boolean).join(', ')
   return (
     <button
       type="button"
       title={label}
-      aria-label={`${label}. Show title deed`}
+      aria-label={t('{label}. Show title deed', { label })}
       onClick={() => onInspect(index)}
       onPointerEnter={() => hover(index)}
       onPointerLeave={() => hover(null)}

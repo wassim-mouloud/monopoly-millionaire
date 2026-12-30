@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { motion } from 'framer-motion'
 import { Gavel } from 'lucide-react'
 import { useState } from 'react'
@@ -29,10 +30,10 @@ export function AuctionModal({ game, auction, fleets, me, dispatch }: Props) {
   const leader = auction.highBidder === null ? null : getPlayer(game, auction.highBidder)
 
   return (
-    <Modal label={`Auction for ${name}`} width="max-w-3xl">
-      <ModalTitle note={`List price ${money(price)}. Bidding opens at M1k.`}>
+    <Modal label={t('Auction for {city}', { city: name })} width="max-w-3xl">
+      <ModalTitle note={t('List price {amount}. Bidding opens at M1k.', { amount: money(price) })}>
         <Gavel className="mr-2 inline size-7 align-[-3px]" aria-hidden />
-        {name} under the hammer
+        {t('{city} under the hammer', { city: name })}
       </ModalTitle>
       <div className="grid gap-5 sm:grid-cols-[190px_1fr]">
         <div className="max-sm:hidden">
@@ -50,7 +51,7 @@ export function AuctionModal({ game, auction, fleets, me, dispatch }: Props) {
               {leader ? money(auction.highBid) : 'M0'}
             </motion.p>
             <p className="mt-1 text-sm text-mist">
-              {leader ? (leader.id === me ? "You're leading" : `${leader.name} leads`) : 'No bids yet'}
+              {leader ? (leader.id === me ? t("You're leading") : t('{name} leads', { name: leader.name })) : t('No bids yet')}
             </p>
           </div>
           <ul className="mt-3 flex flex-col gap-1">
@@ -82,8 +83,8 @@ export function AuctionModal({ game, auction, fleets, me, dispatch }: Props) {
         ) : (
           <p className="text-center text-mist">
             {auction.bidders.includes(me)
-              ? `Waiting for ${getPlayer(game, active).name}…`
-              : "You're out of this one. Watch how it ends."}
+              ? t('Waiting for {name}…', { name: getPlayer(game, active).name })
+              : t("You're out of this one. Watch how it ends.")}
           </p>
         )}
       </div>
@@ -101,7 +102,9 @@ function useBidHistory(auction: Auction): Record<PlayerId, number> {
   return bids
 }
 
-function Bidder({ player, fleet, bid, status }: { player: Player; fleet: Fleet; bid: number | undefined; status: string }) {
+type Status = 'Leading' | 'Out' | 'Bidding…' | ''
+
+function Bidder({ player, fleet, bid, status }: { player: Player; fleet: Fleet; bid: number | undefined; status: Status }) {
   return (
     <li
       className={`grid grid-cols-[34px_1fr_auto_4.5rem] items-center gap-2 rounded-md px-2 py-1 transition-colors ${status === 'Leading' ? 'bg-bone/20 ring-1 ring-bone' : status === 'Out' ? 'opacity-45' : ''}`}
@@ -109,10 +112,10 @@ function Bidder({ player, fleet, bid, status }: { player: Player; fleet: Fleet; 
       <MoverIcon fleet={fleet} tier={player.tier} color={playerColor(player.id)} />
       <span className="min-w-0 truncate leading-tight">
         <span className="font-medium">{player.name}</span>
-        <span className="block text-xs text-mist">{money(player.cash)} in hand</span>
+        <span className="block text-xs text-mist">{t('{amount} in hand', { amount: money(player.cash) })}</span>
       </span>
       <span className="font-semibold text-ivory">{bid === undefined ? '' : money(bid)}</span>
-      <span className="text-right text-sm">{status}</span>
+      <span className="text-right text-sm">{status && t(status)}</span>
     </li>
   )
 }
@@ -142,7 +145,7 @@ function BidControls({ game, me, dispatch }: Pick<Props, 'game' | 'me' | 'dispat
       <div className="mt-3 flex items-center gap-3">
         <input
           type="range"
-          aria-label="Your own bid"
+          aria-label={t('Your own bid')}
           aria-valuetext={money(custom)}
           min={minimum}
           max={Math.max(minimum, Math.floor(cash / 1_000) * 1_000)}
@@ -152,17 +155,17 @@ function BidControls({ game, me, dispatch }: Pick<Props, 'game' | 'me' | 'dispat
           className="h-9 min-w-0 flex-1 accent-bone"
         />
         <Button className="min-w-28" disabled={custom > cash} onClick={() => bid(custom)}>
-          Bid {money(custom)}
+          {t('Bid {amount}', { amount: money(custom) })}
         </Button>
       </div>
       <div className="mt-2 flex gap-2">
         {stash && (
           <Button className="flex-1" onClick={() => dispatch({ type: 'PLAY_FORTUNE', cardId: stash })}>
-            Play Secret Stash (+M50k)
+            {t('Play Secret Stash (+M50k)')}
           </Button>
         )}
         <Button className="flex-1" onClick={() => dispatch({ type: 'PASS_BID' })}>
-          Pass
+          {t('Pass')}
         </Button>
       </div>
     </div>

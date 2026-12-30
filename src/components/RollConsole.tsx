@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { getActivePlayer, getPlayer } from '../engine/rules.ts'
@@ -39,19 +40,19 @@ export function RollConsole({ game, me, dice, throws, fast, dispatch }: Props) {
           {dice[0]} + {dice[1]}
         </span>
         <span className="text-4xl leading-none font-semibold">{dice[0] + dice[1]}</span>
-        {dice[0] === dice[1] && <span className="text-lg italic">Double!</span>}
+        {dice[0] === dice[1] && <span className="text-lg italic">{t('Double!')}</span>}
       </motion.p>
     )
   } else if (game.phase === 'PRE_ROLL') {
     key = `roll-${active.id}`
     content = mine ? (
-      <HeroButton onClick={() => dispatch({ type: 'ROLL_DICE' })}>{active.inJail ? 'Roll for a double' : 'Roll dice'}</HeroButton>
+      <HeroButton onClick={() => dispatch({ type: 'ROLL_DICE' })}>{active.inJail ? t('Roll for a double') : t('Roll dice')}</HeroButton>
     ) : (
-      <Line>{active.name} to roll</Line>
+      <Line>{t('{name} to roll', { name: active.name })}</Line>
     )
   } else if (game.phase === 'TURN_END' && mine) {
     key = 'end'
-    content = <HeroButton onClick={() => dispatch({ type: 'END_TURN' })}>{game.extraRoll ? 'Continue' : 'End turn'}</HeroButton>
+    content = <HeroButton onClick={() => dispatch({ type: 'END_TURN' })}>{game.extraRoll ? t('Continue') : t('End turn')}</HeroButton>
   }
 
   return (

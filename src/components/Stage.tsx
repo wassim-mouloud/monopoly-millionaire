@@ -1,3 +1,4 @@
+import { t, tr } from '../i18n/t.ts'
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -10,6 +11,7 @@ import type { Fleet } from '../store/gameStore.ts'
 import { Button } from './Button.tsx'
 import { DeckCard, FortuneFace } from './CardFace.tsx'
 import { DebtPanel, PanelTitle } from './ManagePanel.tsx'
+import { ManageTiles } from './ManageTiles.tsx'
 import { MoverIcon } from './MoverIcon.tsx'
 import { heldCard } from './playable.ts'
 import { money, MOVER_NAMES, playerColor } from './theme.ts'
@@ -66,10 +68,10 @@ function visualFor({ game, me, fleets }: StageProps): ReactNode {
     return (
       <div className="flex flex-col items-center gap-1 text-center text-sm">
         <MoverIcon fleet={fleet} tier={tier} color={color} className="w-16 opacity-70" />
-        <span className="text-mist">{MOVER_NAMES[fleet][tier]}</span>
+        <span className="text-mist">{tr(MOVER_NAMES[fleet][tier])}</span>
         <ArrowRight className="my-1 rotate-90 text-bone" aria-hidden />
         <MoverIcon fleet={fleet} tier={next} color={color} className="w-28" />
-        <span className="font-medium">{MOVER_NAMES[fleet][next]}</span>
+        <span className="font-medium">{tr(MOVER_NAMES[fleet][next])}</span>
       </div>
     )
   }
@@ -81,19 +83,31 @@ function Actions({ children }: { children: ReactNode }) {
 }
 
 function Prompt(props: StageProps & { mine: boolean }) {
-  const { game, dispatch, setPanel, mine } = props
+  const { game, fleets, dispatch, setPanel, mine } = props
   const player = getPlayer(game, getActivePlayer(game))
-  const space = BOARD[player.position]?.name ?? ''
+  const space = tr(BOARD[player.position]?.name ?? '')
   const manage = (
-    <>
-      <Button onClick={() => dispatch({ type: 'OPEN_BUILD' })}>Build</Button>
-      <Button onClick={() => setPanel({ kind: 'TRADE' })}>Trade</Button>
-    </>
+    <ManageTiles
+      game={game}
+      me={player.id}
+      onBuild={() => dispatch({ type: 'OPEN_BUILD' })}
+      onTrade={() => setPanel({ kind: 'TRADE' })}
+    />
+  )
+  const heading = (title: string, note: string) => (
+    <div className="flex items-center gap-3">
+      <span className="grid size-13 shrink-0 place-items-center rounded-full bg-onyx-raised ring-1 ring-bone/30">
+        <MoverIcon fleet={fleets[player.id] ?? 'CARS'} tier={player.tier} color={playerColor(player.id)} className="w-10" />
+      </span>
+      <div className="min-w-0 [&>header]:mb-0">
+        <PanelTitle note={note}>{title}</PanelTitle>
+      </div>
+    </div>
   )
 
   switch (game.phase) {
     case 'PRE_ROLL':
-      if (!mine) return <PanelTitle>{player.name}'s turn</PanelTitle>
+      if (!mine) return <PanelTitle>{t("{name}'s turn", { name: player.name })}</PanelTitle>
       if (player.inJail) {
         const attempt = player.jailTurns + 1
         return (
@@ -101,59 +115,55 @@ function Prompt(props: StageProps & { mine: boolean }) {
             <PanelTitle
               note={
                 attempt === MAX_JAIL_TURNS
-                  ? `Last attempt: without a double you pay ${money(JAIL_FINE)} and move.`
-                  : `Roll a double to get out. Attempt ${attempt} of ${MAX_JAIL_TURNS}.`
+                  ? t('Last attempt: without a double you pay {amount} and move.', { amount: money(JAIL_FINE) })
+                  : t('Roll a double to get out. Attempt {attempt} of {max}.', { attempt, max: MAX_JAIL_TURNS })
               }
             >
-              You're in Kharrouba
+              {t("You're in Kharrouba")}
             </PanelTitle>
             <Actions>
               <Button disabled={player.cash < JAIL_FINE} onClick={() => dispatch({ type: 'PAY_JAIL_FINE' })}>
-                Pay {money(JAIL_FINE)}
+                {t('Pay {amount}', { amount: money(JAIL_FINE) })}
               </Button>
               {player.jailCards.length > 0 && (
-                <Button onClick={() => dispatch({ type: 'USE_JAIL_CARD' })}>Use Kharrouba Free card</Button>
+                <Button onClick={() => dispatch({ type: 'USE_JAIL_CARD' })}>{t('Use Kharrouba Free card')}</Button>
               )}
-              {manage}
             </Actions>
+            {manage}
           </>
         )
       }
       return (
         <>
-          <PanelTitle note={game.doublesCount > 0 ? 'You rolled a double, so go again.' : undefined}>
-            Your turn
-          </PanelTitle>
-          <Actions>
-            {manage}
-          </Actions>
+          {heading(t('Your turn'), game.doublesCount > 0 ? t('You rolled a double, so go again.') : t("You're on {space}.", { space }))}
+          {manage}
         </>
       )
 
     case 'ROLLING':
-      return <PanelTitle>{mine ? 'Rolling…' : `${player.name} rolls…`}</PanelTitle>
+      return <PanelTitle>{mine ? t('Rolling…') : t('{name} rolls…', { name: player.name })}</PanelTitle>
 
     case 'MOVING': {
-      const target = BOARD[game.movement?.to ?? 0]?.name
-      return <PanelTitle note={`On the way to ${target}`}>{mine ? 'You move' : `${player.name} moves`}</PanelTitle>
+      const target = tr(BOARD[game.movement?.to ?? 0]?.name ?? '')
+      return <PanelTitle note={t('On the way to {space}', { space: target })}>{mine ? t('You move') : t('{name} moves', { name: player.name })}</PanelTitle>
     }
 
     case 'PASSING_GO_UPGRADE':
-      return <PanelTitle>{mine ? 'You reach GO' : `${player.name} reaches GO`}</PanelTitle>
+      return <PanelTitle>{mine ? t('You reach GO') : t('{name} reaches GO', { name: player.name })}</PanelTitle>
 
     case 'FORTUNE_RESOLUTION': {
       if (!mine || game.pendingFortune === null) {
-        return <PanelTitle note="Fortune cards stay secret until they're used.">{player.name} finds a Fortune card</PanelTitle>
+        return <PanelTitle note={t("Fortune cards stay secret until they're used.")}>{t('{name} finds a Fortune card', { name: player.name })}</PanelTitle>
       }
       const keep = getFortuneCard(game.pendingFortune).timing === 'KEEP'
       return (
         <>
-          <PanelTitle note={keep ? 'It goes into your hand, hidden from your rivals.' : `It takes effect before you deal with ${space}.`}>
-            You found a Fortune card
+          <PanelTitle note={keep ? t('It goes into your hand, hidden from your rivals.') : t('It takes effect before you deal with {space}.', { space })}>
+            {t('You found a Fortune card')}
           </PanelTitle>
           <Actions>
             <Button variant="primary" onClick={() => dispatch({ type: 'RESOLVE_FORTUNE' })}>
-              {keep ? 'Keep it' : 'Use it now'}
+              {keep ? t('Keep it') : t('Use it now')}
             </Button>
           </Actions>
         </>
@@ -164,26 +174,25 @@ function Prompt(props: StageProps & { mine: boolean }) {
       return <SpacePrompt {...props} />
 
     case 'AUCTION':
-      return <PanelTitle>Auction in progress</PanelTitle>
+      return <PanelTitle>{t('Auction in progress')}</PanelTitle>
     case 'TRADE': {
       const proposer = getPlayer(game, game.trade?.from ?? 0)
-      return <PanelTitle>{proposer.name} and {player.name} talk business</PanelTitle>
+      return <PanelTitle>{t('{a} and {b} talk business', { a: proposer.name, b: player.name })}</PanelTitle>
     }
     case 'BUILD':
-      return <PanelTitle>{mine ? "You're building" : `${player.name} is building`}</PanelTitle>
+      return <PanelTitle>{mine ? t("You're building") : t('{name} is building', { name: player.name })}</PanelTitle>
     case 'DEBT':
-      return <PanelTitle note={`Owes ${money(game.debts[0]?.amount ?? 0)}`}>{player.name} is raising money</PanelTitle>
+      return <PanelTitle note={t('Owes {amount}', { amount: money(game.debts[0]?.amount ?? 0) })}>{t('{name} is raising money', { name: player.name })}</PanelTitle>
 
     case 'TURN_END':
-      if (!mine) return <PanelTitle>{player.name} finishes up</PanelTitle>
+      if (!mine) return <PanelTitle>{t('{name} finishes up', { name: player.name })}</PanelTitle>
       return (
         <>
-          <PanelTitle note={player.inJail ? "You're in Kharrouba." : `You're on ${space}.`}>
-            {game.extraRoll ? 'Double! Roll again' : 'Anything else?'}
-          </PanelTitle>
-          <Actions>
-            {manage}
-          </Actions>
+          {heading(
+            game.extraRoll ? t('Double! Roll again') : t('Anything else?'),
+            player.inJail ? t("You're in Kharrouba.") : t("You're on {space}.", { space }),
+          )}
+          {manage}
         </>
       )
 
@@ -200,56 +209,56 @@ function SpacePrompt({ game, me, dispatch, mine }: StageProps & { mine: boolean 
 
   if (action.kind === 'BUY') {
     const { name, price } = propertyAt(action.property)
-    if (!mine) return <PanelTitle note={`The price is ${money(action.price)}.`}>{player.name} considers {name}</PanelTitle>
+    if (!mine) return <PanelTitle note={t('The price is {amount}.', { amount: money(action.price) })}>{t('{name} considers {city}', { name: player.name, city: name })}</PanelTitle>
     const affordable = player.cash >= action.price
     return (
       <>
         <PanelTitle
           note={
             !affordable
-              ? `You have ${money(player.cash)}, so it has to go to auction.`
+              ? t('You have {amount}, so it has to go to auction.', { amount: money(player.cash) })
               : action.price < price
-                ? `Half price for you: ${money(action.price)} instead of ${money(price)}.`
-                : `Buy it, or it goes to auction from M1k.`
+                ? t('Half price for you: {price} instead of {full}.', { price: money(action.price), full: money(price) })
+                : t('Buy it, or it goes to auction from M1k.')
           }
         >
-          {name} is for sale
+          {t('{city} is for sale', { city: name })}
         </PanelTitle>
         <Actions>
           <Button variant="primary" disabled={!affordable} onClick={() => dispatch({ type: 'BUY_PROPERTY' })}>
-            Buy for {money(action.price)}
+            {t('Buy for {amount}', { amount: money(action.price) })}
           </Button>
-          <Button onClick={() => dispatch({ type: 'DECLINE_PROPERTY' })}>Auction it</Button>
+          <Button onClick={() => dispatch({ type: 'DECLINE_PROPERTY' })}>{t('Auction it')}</Button>
         </Actions>
       </>
     )
   }
 
   if (action.kind === 'RENT') {
-    const owner = action.owner === me ? 'you' : getPlayer(game, action.owner).name
-    if (!mine) return <PanelTitle note={`${money(action.amount)} to ${owner}`}>{player.name} owes rent</PanelTitle>
+    const owner = action.owner === me ? t('you') : getPlayer(game, action.owner).name
+    if (!mine) return <PanelTitle note={t('{amount} to {name}', { amount: money(action.amount), name: owner })}>{t('{name} owes rent', { name: player.name })}</PanelTitle>
     return (
       <>
-        <PanelTitle note={`${owner} owns ${propertyAt(action.property).name}.`}>Rent: {money(action.amount)}</PanelTitle>
+        <PanelTitle note={t('{name} owns {city}.', { name: owner, city: propertyAt(action.property).name })}>{t('Rent: {amount}', { amount: money(action.amount) })}</PanelTitle>
         <Actions>
           <Button variant="primary" onClick={() => dispatch({ type: 'PAY_RENT' })}>
-            Pay {money(action.amount)}
+            {t('Pay {amount}', { amount: money(action.amount) })}
           </Button>
           {refusal && (
-            <Button onClick={() => dispatch({ type: 'PLAY_FORTUNE', cardId: refusal })}>Not Today!</Button>
+            <Button onClick={() => dispatch({ type: 'PLAY_FORTUNE', cardId: refusal })}>{t('Not Today!')}</Button>
           )}
         </Actions>
       </>
     )
   }
 
-  if (!mine) return <PanelTitle>{player.name} draws a card</PanelTitle>
+  if (!mine) return <PanelTitle>{t('{name} draws a card', { name: player.name })}</PanelTitle>
   return (
     <>
-      <PanelTitle note={`Where amounts differ, they're for 1★ / 3★ / 5★. You're ${player.tier}★.`}>You draw a card</PanelTitle>
+      <PanelTitle note={t("Where amounts differ, they're for 1★ / 3★ / 5★. You're {tier}★.", { tier: player.tier })}>{t('You draw a card')}</PanelTitle>
       <Actions>
         <Button variant="primary" onClick={() => dispatch({ type: 'RESOLVE_CARD' })}>
-          Continue
+          {t('Continue')}
         </Button>
       </Actions>
     </>

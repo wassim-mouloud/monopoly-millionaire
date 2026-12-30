@@ -1,3 +1,4 @@
+import { cardText, t } from '../i18n/t.ts'
 import { motion } from 'framer-motion'
 import { getCard, getFortuneCard } from '../engine/cards.ts'
 import type { DeckName } from '../engine/types.ts'
@@ -9,11 +10,11 @@ import { picture, slotFor } from './pictures.ts'
 
 type Kind = DeckName | 'FORTUNE'
 
-const HEADINGS: Record<Kind, string> = {
+const HEADINGS = {
   CHANCE: 'Chance',
   LIFESTYLE: 'Millionaire Lifestyle',
   FORTUNE: 'Fortune',
-}
+} as const satisfies Record<Kind, string>
 
 const FACE = 'col-start-1 row-start-1 flex min-h-56 w-full flex-col items-center rounded-lg p-2.5 text-center backface-hidden'
 
@@ -28,7 +29,7 @@ function Back({ kind }: { kind: Kind }) {
         {kind === 'LIFESTYLE' && <Diamond className="w-18" />}
         {kind === 'FORTUNE' && <Emblem className="w-16" />}
       </span>
-      <span className="mt-3 font-display text-lg leading-tight text-ivory">{HEADINGS[kind]}</span>
+      <span className="mt-3 font-display text-lg leading-tight text-ivory">{t(HEADINGS[kind])}</span>
     </div>
   )
 }
@@ -36,7 +37,7 @@ function Back({ kind }: { kind: Kind }) {
 interface FlipProps {
   kind: Kind
   /** Left out for a card that must stay face down. */
-  front?: { title: string; text: string; footer?: string; clubCard?: string }
+  front?: { photo: string | undefined; title: string; text: string; footer?: string; clubCard?: string }
 }
 
 /** Lands face down, lifts, and turns over. */
@@ -45,7 +46,7 @@ function FlipCard({ kind, front }: FlipProps) {
     return (
       <motion.div
         role="img"
-        aria-label={`Face-down ${HEADINGS[kind]} card`}
+        aria-label={t('Face-down {kind} card', { kind: t(HEADINGS[kind]) })}
         animate={{ rotate: [0, -3, 3, 0], y: [0, -6, 0] }}
         transition={{ duration: 0.8, ease: 'easeInOut' }}
       >
@@ -70,8 +71,7 @@ function FlipCard({ kind, front }: FlipProps) {
   )
 }
 
-function Front({ kind, title, text, footer, clubCard }: { kind: Kind } & NonNullable<FlipProps['front']>) {
-  const photo = picture(slotFor.cardFront(title))
+function Front({ kind, photo, title, text, footer, clubCard }: { kind: Kind } & NonNullable<FlipProps['front']>) {
   if (photo) {
     return (
       <div className={`${FACE} card-stock text-ink`}>
@@ -87,7 +87,7 @@ function Front({ kind, title, text, footer, clubCard }: { kind: Kind } & NonNull
   return (
     <div className={`${FACE} card-stock text-ink`}>
       <span aria-hidden className="pointer-events-none absolute inset-1.5 rounded border border-stone/60" />
-      <p className="mt-1 text-xs font-medium">{HEADINGS[kind]}</p>
+      <p className="mt-1 text-xs font-medium">{t(HEADINGS[kind])}</p>
       <div className="my-2 text-stone">
         {kind === 'CHANCE' ? (
           <span aria-hidden className="block font-display text-5xl leading-none font-semibold text-ink">?</span>
@@ -103,14 +103,14 @@ function Front({ kind, title, text, footer, clubCard }: { kind: Kind } & NonNull
 }
 
 export function DeckCard({ deck, cardId }: { deck: DeckName; cardId: string }) {
-  const { title, text } = getCard(cardId)
-  return <FlipCard kind={deck} front={{ title, text, ...(deck === 'LIFESTYLE' && { clubCard: cardId }) }} />
+  const card = getCard(cardId)
+  return <FlipCard kind={deck} front={{ photo: picture(slotFor.cardFront(card.title)), ...cardText(card), ...(deck === 'LIFESTYLE' && { clubCard: cardId }) }} />
 }
 
 /** Fortune cards are private, so a rival's never turns over. */
 export function FortuneFace({ cardId, hidden }: { cardId: string; hidden: boolean }) {
   if (hidden) return <FlipCard kind="FORTUNE" />
-  const { title, text, timing } = getFortuneCard(cardId)
-  const footer = timing === 'KEEP' ? 'Keep until needed' : 'Use now'
-  return <FlipCard kind="FORTUNE" front={{ title, text, footer }} />
+  const card = getFortuneCard(cardId)
+  const footer = card.timing === 'KEEP' ? t('Keep until needed') : t('Use now')
+  return <FlipCard kind="FORTUNE" front={{ photo: picture(slotFor.cardFront(card.title)), ...cardText(card), footer }} />
 }

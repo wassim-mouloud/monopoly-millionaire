@@ -1,4 +1,5 @@
 import type { ColorGroup, Tier } from '../engine/types.ts'
+import { isFrench } from '../i18n/language.ts'
 import type { Fleet } from '../store/gameStore.ts'
 
 export const GROUP_COLORS: Readonly<Record<ColorGroup, string>> = {
@@ -43,12 +44,14 @@ export const TIER_NAMES: Readonly<Record<Tier, string>> = {
   5: 'High Life',
 }
 
+const locale = () => (isFrench() ? 'fr-FR' : 'en-US')
+
 /** M372k, for prices and buttons. */
 export function money(amount: number): string {
-  return amount === 0 ? 'M0' : `M${(amount / 1_000).toLocaleString('en-US')}k`
+  return amount === 0 ? 'M0' : `M${(amount / 1_000).toLocaleString(locale())}k`
 }
 
 /** M372,000, where the exact figure matters. */
 export function exactMoney(amount: number): string {
-  return `M${amount.toLocaleString('en-US')}`
+  return `M${amount.toLocaleString(locale())}`
 }

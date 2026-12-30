@@ -1,3 +1,4 @@
+import { cardText, t, tr } from '../i18n/t.ts'
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { getCard } from '../engine/cards.ts'
@@ -19,15 +20,16 @@ function perk(cardId: string, tier: Tier): string {
   if (effect.type === 'PAY') return `−${money(effect.amounts[tier])}`
   if (effect.type === 'ROLL_TO_COLLECT') {
     const target = effect.targets[tier]
-    return target === 'DOUBLES' ? 'Doubles' : `${target} or more`
+    return target === 'DOUBLES' ? t('Doubles') : t('{target} or more', { target })
   }
   return ''
 }
 
 function perkLabel(cardId: string): string {
-  const { effect, title } = getCard(cardId)
-  if (effect.type === 'ROLL_TO_COLLECT') return `Roll to win ${money(effect.amount)}`
-  return title
+  const card = getCard(cardId)
+  const { effect } = card
+  if (effect.type === 'ROLL_TO_COLLECT') return t('Roll to win {amount}', { amount: money(effect.amount) })
+  return cardText(card).title
 }
 
 interface Props {
@@ -44,9 +46,9 @@ export function UpgradeModal({ player, fleet, dispatch }: Props) {
   const choose = (upgrade: boolean) => dispatch({ type: 'CHOOSE_UPGRADE', upgrade })
 
   return (
-    <Modal label="Upgrade your mover" width="max-w-2xl" backdrop={<Rays />}>
-      <ModalTitle note={`Your ${money(GO_SALARY[tier])} salary is in, so you hold ${money(player.cash)}.`}>
-        Go {TIER_NAMES[next]}?
+    <Modal label={t('Upgrade your mover')} width="max-w-2xl" backdrop={<Rays />}>
+      <ModalTitle note={t('Your {salary} salary is in, so you hold {cash}.', { salary: money(GO_SALARY[tier]), cash: money(player.cash) })}>
+        {t('Go {tier}?', { tier: tr(TIER_NAMES[next]) })}
       </ModalTitle>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
         <TierCard tier={tier} fleet={fleet} color={playerColor(player.id)} />
@@ -54,13 +56,15 @@ export function UpgradeModal({ player, fleet, dispatch }: Props) {
         <TierCard tier={next} fleet={fleet} color={playerColor(player.id)} featured />
       </div>
       <p className="mt-4 text-center">
-        The upgrade pays for itself after {laps === 1 ? 'one more trip' : `${laps} more trips`} past GO.
+        {laps === 1
+          ? t('The upgrade pays for itself after one more trip past GO.')
+          : t('The upgrade pays for itself after {laps} more trips past GO.', { laps })}
       </p>
       <ModalActions>
         <Button variant="primary" className="text-base!" onClick={() => choose(true)}>
-          Upgrade for {money(UPGRADE_COST)}
+          {t('Upgrade for {amount}', { amount: money(UPGRADE_COST) })}
         </Button>
-        <Button onClick={() => choose(false)}>Stay {TIER_NAMES[tier]}</Button>
+        <Button onClick={() => choose(false)}>{t('Stay {tier}', { tier: tr(TIER_NAMES[tier]) })}</Button>
       </ModalActions>
     </Modal>
   )
@@ -81,13 +85,13 @@ function TierCard({ tier, fleet, color, featured = false }: { tier: Tier; fleet:
           <MoverIcon fleet={fleet} tier={tier} color={color} />
         </motion.div>
       </div>
-      <h3 className="mt-1 text-center font-display text-lg leading-tight sm:text-xl">{MOVER_NAMES[fleet][tier]}</h3>
+      <h3 className="mt-1 text-center font-display text-lg leading-tight sm:text-xl">{tr(MOVER_NAMES[fleet][tier])}</h3>
       <div className="mt-1 flex justify-center">
         <Stars tier={tier} />
       </div>
       <dl className="mt-3 text-sm">
         {[
-          ['GO salary', money(GO_SALARY[tier])],
+          [t('GO salary'), money(GO_SALARY[tier])],
           ...EXAMPLES.map((id) => [perkLabel(id), perk(id, tier)]),
         ].map(([label, value]) => (
           <div key={label} className="border-t border-bone/20 py-1.5 sm:flex sm:items-baseline sm:justify-between sm:gap-2">

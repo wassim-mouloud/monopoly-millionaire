@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { motion } from 'framer-motion'
 import type { GameState, PlayerId } from '../engine/types.ts'
 import type { Fleet } from '../store/gameStore.ts'
@@ -18,8 +19,8 @@ export function GameOver({ game, fleets, me, onQuit, onShowResults }: Props) {
   if (!winner) return null
   const how =
     game.winReason === 'MILLION'
-      ? `${exactMoney(winner.cash)} in cash after ${game.turn} turns`
-      : `Last player standing after ${game.turn} turns`
+      ? t('{cash} in cash after {turn} turns', { cash: exactMoney(winner.cash), turn: game.turn })
+      : t('Last player standing after {turn} turns', { turn: game.turn })
   return (
     <motion.div
       role="status"
@@ -35,13 +36,13 @@ export function GameOver({ game, fleets, me, onQuit, onShowResults }: Props) {
         className="w-40 drop-shadow-[0_6px_16px_rgb(241_233_218/0.3)]"
       />
       <h2 className="mt-3 font-display text-4xl leading-tight font-semibold text-ivory">
-        {winner.id === me ? "You win!" : `${winner.name} wins`}
+        {winner.id === me ? t('You win!') : t('{name} wins', { name: winner.name })}
       </h2>
       <p className="mt-1">{how}</p>
       <div className="mt-4 flex gap-2">
-        <Button onClick={onShowResults}>Net worth</Button>
+        <Button onClick={onShowResults}>{t('Net worth')}</Button>
         <Button variant="primary" className="px-6 text-base!" onClick={onQuit}>
-          Play again
+          {t('Play again')}
         </Button>
       </div>
     </motion.div>

@@ -1,6 +1,8 @@
+import { t } from '../i18n/t.ts'
 import { FastForward, LayoutGrid, Video, Volume2, VolumeX } from 'lucide-react'
 import { useState } from 'react'
 import { BRAND } from '../brand.ts'
+import { useLanguage } from '../i18n/language.ts'
 import { useOnlineStore } from '../online/onlineStore.ts'
 import { Button } from './Button.tsx'
 import { OnlineStatus } from './OnlineStatus.tsx'
@@ -19,6 +21,8 @@ export function RailHeader({ fast, muted, onToggleSpeed, onToggleMuted, onQuit }
   const [leaving, setLeaving] = useState(false)
   const online = useOnlineStore((state) => state.table !== null)
   const { flat, camera, setCamera } = useViewStore()
+  const { language, setLanguage } = useLanguage()
+  const french = language === 'fr'
   const following = camera === 'CHASE'
   return (
     <header>
@@ -28,30 +32,38 @@ export function RailHeader({ fast, muted, onToggleSpeed, onToggleMuted, onQuit }
       {leaving ? (
         <div className="flex flex-wrap gap-2 [&>button]:grow">
           <Button variant="danger" onClick={onQuit}>
-            {online ? 'Leave for good' : 'End this game'}
+            {online ? t('Leave for good') : t('End this game')}
           </Button>
-          <Button onClick={() => setLeaving(false)}>Keep playing</Button>
+          <Button onClick={() => setLeaving(false)}>{t('Keep playing')}</Button>
         </div>
       ) : (
-        <div className="flex items-stretch gap-1.5 [&>button]:grid [&>button]:grow [&>button]:place-items-center [&>button]:px-2">
-          <Button aria-label="Mute sound" aria-pressed={muted} title={muted ? 'Sound is off' : 'Sound is on'} onClick={onToggleMuted}>
+        <div className="flex items-stretch gap-1 [&>button]:grid [&>button]:grow [&>button]:place-items-center [&>button]:px-1.5">
+          <Button aria-label={t('Mute sound')} aria-pressed={muted} title={muted ? t('Sound is off') : t('Sound is on')} onClick={onToggleMuted}>
             {muted ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
           </Button>
-          <Button aria-label="Fast play" title="Fast play" aria-pressed={fast} variant={fast ? 'primary' : 'secondary'} onClick={onToggleSpeed}>
+          <Button aria-label={t('Fast play')} title={t('Fast play')} aria-pressed={fast} variant={fast ? 'primary' : 'secondary'} onClick={onToggleSpeed}>
             <FastForward className="size-5" aria-hidden />
           </Button>
           {!flat && (
             <Button
-              aria-label={following ? 'Show the whole board' : 'Follow the mover'}
-              title={following ? 'Show the whole board' : 'Follow the mover'}
+              aria-label={following ? t('Show the whole board') : t('Follow the mover')}
+              title={following ? t('Show the whole board') : t('Follow the mover')}
               variant={following ? 'primary' : 'secondary'}
               onClick={() => setCamera(following ? 'BOARD' : 'CHASE')}
             >
               {following ? <LayoutGrid className="size-5" aria-hidden /> : <Video className="size-5" aria-hidden />}
             </Button>
           )}
+          <Button
+            className="text-xs! font-semibold"
+            aria-label={french ? 'Switch to English' : 'Passer en français'}
+            title={french ? 'English' : 'Français'}
+            onClick={() => setLanguage(french ? 'en' : 'fr')}
+          >
+            {french ? 'EN' : 'FR'}
+          </Button>
           <Button className="whitespace-nowrap" onClick={() => setLeaving(true)}>
-            {online ? 'Leave' : 'New game'}
+            {online ? t('Leave') : t('New game')}
           </Button>
         </div>
       )}

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect } from 'react'
+import { noticeLine } from '../i18n/lines.ts'
 import type { Notice } from '../store/gameStore.ts'
 
 const SHOWN_MS = 3_600
@@ -23,7 +24,7 @@ export function NoticeToast({ notice, onDone }: { notice: Notice | null; onDone:
             transition={{ duration: 0.22 }}
             className="satin rounded-lg px-5 py-2.5 text-center font-semibold text-balance text-ink shadow-[0_8px_30px_rgb(0_0_0/0.6)]"
           >
-            {notice.text}
+            {noticeLine(notice.text)}
           </motion.p>
         )}
       </AnimatePresence>

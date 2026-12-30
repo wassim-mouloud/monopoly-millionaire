@@ -1,3 +1,4 @@
+import { cardText, t } from '../i18n/t.ts'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Gem } from 'lucide-react'
 import { useState } from 'react'
@@ -34,7 +35,7 @@ export function HandDock({ game, me, dispatch, setPanel }: Props) {
 
   return (
     <section
-      aria-label="Your Fortune cards"
+      aria-label={t('Your Fortune cards')}
       className={`fixed inset-x-0 bottom-0 z-30 shrink-0 lg:static ${hand.length === 0 ? 'max-lg:hidden' : ''}`}
     >
       <AnimatePresence>
@@ -48,13 +49,13 @@ export function HandDock({ game, me, dispatch, setPanel }: Props) {
             className="mx-auto mb-3 flex w-[min(92vw,360px)] items-center gap-3 rounded-lg bg-cream p-3 text-ink shadow-[0_8px_24px_rgb(0_0_0/0.6)] max-lg:absolute max-lg:inset-x-0 max-lg:bottom-full lg:w-full"
           >
             <p className="min-w-0 flex-1 text-sm leading-snug">
-              <strong className="block font-display text-base">{open.title}</strong>
-              {open.text}
+              <strong className="block font-display text-base">{cardText(open).title}</strong>
+              {cardText(open).text}
               {!playability(game, me, open) && <span className="mt-1 block font-medium">{waitingFor(open)}</span>}
             </p>
             {playability(game, me, open) && (
               <Button variant="primary" onClick={() => play(open)}>
-                Play
+                {t('Play')}
               </Button>
             )}
           </motion.div>
@@ -62,9 +63,9 @@ export function HandDock({ game, me, dispatch, setPanel }: Props) {
       </AnimatePresence>
 
       <div className="border-t border-bone/50 bg-onyx-deep/90 px-3 pt-2 lg:rounded-t-lg lg:border-x">
-        <h2 className="font-display text-lg leading-tight text-ivory max-lg:sr-only">Your Fortune cards</h2>
+        <h2 className="font-display text-lg leading-tight text-ivory max-lg:sr-only">{t('Your Fortune cards')}</h2>
         {hand.length === 0 ? (
-          <p className="py-3 text-sm text-mist">None yet. Land on a glowing property to pick one up.</p>
+          <p className="py-3 text-sm text-mist">{t('None yet. Land on a glowing property to pick one up.')}</p>
         ) : (
           <ul className="flex h-14 justify-center overflow-visible lg:mt-2 lg:h-28">
             <AnimatePresence>
@@ -88,9 +89,9 @@ export function HandDock({ game, me, dispatch, setPanel }: Props) {
 }
 
 function waitingFor(card: FortuneCard): string {
-  if (card.effect.type === 'JUST_SAY_NO') return 'Play it when you owe rent or a deal is played on you.'
-  if (card.effect.type === 'COLLECT') return "Play it when it's your move."
-  return 'Play it on your turn, before rolling or before you end it.'
+  if (card.effect.type === 'JUST_SAY_NO') return t('Play it when you owe rent or a deal is played on you.')
+  if (card.effect.type === 'COLLECT') return t("Play it when it's your move.")
+  return t('Play it on your turn, before rolling or before you end it.')
 }
 
 interface FannedProps {
@@ -125,14 +126,14 @@ function FannedCard({ card, offset, overlap, playable, selected, onSelect }: Fan
         className={`card-stock flex h-32 w-[88px] flex-col items-center overflow-hidden rounded-lg text-center text-ink ${playable ? 'outline-2 outline-bone drop-shadow-[0_0_7px_rgb(241_233_218/0.3)]' : ''} ${photo ? '' : 'px-1.5 pt-2.5'}`}
       >
         {photo ? (
-          <img src={photo} alt={card.title} className="size-full object-cover object-top" />
+          <img src={photo} alt={cardText(card).title} className="size-full object-cover object-top" />
         ) : (
           <>
-            <span className="font-display text-[15px] leading-tight font-semibold">{card.title}</span>
+            <span className="font-display text-[15px] leading-tight font-semibold">{cardText(card).title}</span>
             <Gem className="mt-3 text-stone" aria-hidden />
           </>
         )}
-        <span className="sr-only">{playable ? 'Can be played now' : 'Not playable yet'}</span>
+        <span className="sr-only">{playable ? t('Can be played now') : t('Not playable yet')}</span>
       </button>
     </motion.li>
   )

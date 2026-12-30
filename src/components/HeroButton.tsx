@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 
@@ -25,7 +26,7 @@ export function HeroButton({ children, onClick }: Props) {
   return (
     <button
       type="button"
-      title="Or press the space bar"
+      title={t('Or press the space bar')}
       onClick={onClick}
       className="hero-button group pointer-events-auto relative flex size-full items-center justify-center gap-3 rounded-full px-5 text-ink"
     >

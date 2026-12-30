@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { propertyAt } from '../engine/board.ts'
 import { getRent, ownsFullSet } from '../engine/rules.ts'
 import type { GameState } from '../engine/types.ts'
@@ -18,13 +19,13 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
   const owner = property?.owner != null ? game.players[property.owner] : undefined
   const fullSet = owner !== undefined && ownsFullSet(game, owner.id, index)
   const rows = [
-    ['Rent', space.rents[0]],
-    ['Full set', space.rents[0] * 2],
-    ['1 house', space.rents[1]],
-    ['2 houses', space.rents[2]],
-    ['3 houses', space.rents[3]],
-    ['4 houses', space.rents[4]],
-    ['Hotel', space.rents[5]],
+    [t('Rent'), space.rents[0]],
+    [t('Full set'), space.rents[0] * 2],
+    [t('{count} house', { count: 1 }), space.rents[1]],
+    [t('{count} houses', { count: 2 }), space.rents[2]],
+    [t('{count} houses', { count: 3 }), space.rents[3]],
+    [t('{count} houses', { count: 4 }), space.rents[4]],
+    [t('Hotel'), space.rents[5]],
   ] as const
   const buildings = property?.buildings ?? 0
   const activeRow = !owner || property?.mortgaged ? -1 : buildings > 0 ? buildings + 1 : fullSet ? 1 : 0
@@ -38,21 +39,21 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
             style={{ backgroundColor: playerColor(owner.id) }}
           />
           {owner.name}
-          {property?.mortgaged && ' (mortgaged)'}
+          {property?.mortgaged && ` (${t('mortgaged')})`}
         </>
       ) : (
-        <strong className="font-semibold">Price {money(space.price)}</strong>
+        <strong className="font-semibold">{t('Price {amount}', { amount: money(space.price) })}</strong>
       )}
     </p>
   )
   const photo = picture(slotFor.deed(space.name))
   if (photo) {
     return (
-      <article className={`${PAPER} w-full p-1.5`} aria-label={`${space.name} title deed`}>
+      <article className={`${PAPER} w-full p-1.5`} aria-label={t('{city} title deed', { city: space.name })}>
         <img src={photo} alt="" className={`w-full rounded-sm object-contain ${compact ? 'max-h-64 short:max-h-40' : ''}`} />
         <p className="mt-1 flex justify-between px-1.5 text-xs font-semibold">
           <span>{space.name}</span>
-          {owner && <span>Rent {money(getRent(game, index))}</span>}
+          {owner && <span>{t('Rent {amount}', { amount: money(getRent(game, index)) })}</span>}
         </p>
         {status}
       </article>
@@ -60,7 +61,7 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
   }
 
   return (
-    <article className={`${PAPER} w-full p-1.5`} aria-label={`${space.name} title deed`}>
+    <article className={`${PAPER} w-full p-1.5`} aria-label={t('{city} title deed', { city: space.name })}>
       <header
         className="rounded-sm px-1 py-1.5 text-center"
         style={{ backgroundColor: GROUP_COLORS[space.group], color: GROUP_INK[space.group] }}
@@ -78,11 +79,11 @@ export function TitleDeed({ game, index, compact = false }: Props & { compact?: 
           </div>
         ))}
         <div className={`mt-1 flex justify-between border-t border-stone/40 px-1.5 pt-1 ${compact ? 'short:hidden' : ''}`}>
-          <dt>Building</dt>
+          <dt>{t('Building')}</dt>
           <dd>{money(space.buildCost)}</dd>
         </div>
         <div className={`flex justify-between px-1.5 ${compact ? 'short:hidden' : ''}`}>
-          <dt>Mortgage</dt>
+          <dt>{t('Mortgage')}</dt>
           <dd>{money(space.mortgage)}</dd>
         </div>
       </dl>

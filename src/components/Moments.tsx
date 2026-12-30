@@ -1,3 +1,4 @@
+import { t, tr } from '../i18n/t.ts'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { BOARD } from '../engine/board.ts'
@@ -61,7 +62,7 @@ export function Moments({ game, fleets, me, fast }: Props) {
               <MoverIcon fleet={fleets[me] ?? 'CARS'} tier={game.players[me]?.tier ?? 1} color={playerColor(me)} className="w-20 max-sm:w-14" />
             </motion.span>
             <motion.span initial={{ letterSpacing: '0.3em', opacity: 0 }} animate={{ letterSpacing: '0em', opacity: 1 }} transition={{ delay: 0.1, duration: 0.45 }} className="font-display text-5xl whitespace-nowrap text-ivory italic max-sm:text-3xl">
-              Your turn
+              {t('Your turn')}
             </motion.span>
           </motion.div>
         )}
@@ -83,7 +84,7 @@ export function Moments({ game, fleets, me, fast }: Props) {
             <div className="h-2" style={{ backgroundColor: GROUP_COLORS[space.group] }} />
             <div className="px-4 py-3 text-center max-sm:py-2">
               <p className="font-display text-3xl leading-tight text-ivory max-sm:text-xl">{space.name}</p>
-              <p className="text-sm text-mist">{KNOWN_FOR[space.name]}</p>
+              <p className="text-sm text-mist">{tr(KNOWN_FOR[space.name] ?? '')}</p>
             </div>
           </motion.div>
         )}

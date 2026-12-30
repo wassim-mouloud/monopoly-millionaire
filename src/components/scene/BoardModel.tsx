@@ -1,3 +1,4 @@
+import { t, tr } from '../../i18n/t.ts'
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
@@ -141,9 +142,9 @@ export function HoveredSpace({ game }: { game: GameState }) {
       ? null
       : owner
         ? property?.mortgaged
-          ? `${owner.name}, mortgaged`
-          : `${owner.name}, rent ${money(getRent(game, index))}`
-        : `For sale, ${money(space.price)}`
+          ? `${owner.name}, ${t('mortgaged')}`
+          : t('{name}, rent {amount}', { name: owner.name, amount: money(getRent(game, index)) })
+        : t('For sale, {price}', { price: money(space.price) })
   return (
     <group position={[x, 0, z]}>
       <mesh rotation={[-Math.PI / 2, 0, turn]} position={[0, 0.008, 0]}>
@@ -152,7 +153,7 @@ export function HoveredSpace({ game }: { game: GameState }) {
       </mesh>
       <Html center position={[0, 0.95, 0]} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
         <div className="rounded-md bg-onyx-deep/95 px-3 py-1.5 text-center whitespace-nowrap text-cream ring-1 ring-bone/60">
-          <span className="block font-display text-base leading-tight text-ivory">{space.name}</span>
+          <span className="block font-display text-base leading-tight text-ivory">{tr(space.name)}</span>
           {note && <span className="block text-sm leading-tight">{note}</span>}
         </div>
       </Html>

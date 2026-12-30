@@ -1,8 +1,10 @@
+import { t } from '../i18n/t.ts'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowUpRight, Banknote, Dices, DoorOpen, Gavel, Handshake, Home, KeyRound, Landmark, Layers, Lock, Medal, Sparkles, TrendingUp, UserX,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { historyLine } from '../i18n/lines.ts'
 import type { GameState } from '../engine/types.ts'
 import { readHistory } from './history.ts'
 import type { HistoryKind } from './history.ts'
@@ -40,7 +42,7 @@ const MiniDie = ({ value }: { value: number }) => (
 
 /** Amounts stand out from the words around them. */
 const Words = ({ text }: { text: string }) =>
-  text.split(/(M[\d,.]+k?\b)/).map((part, n) =>
+  text.split(/(M\d[\d,.\u202f]*k?)/).map((part, n) =>
     n % 2 === 1 ? (
       <span key={n} className="font-semibold whitespace-nowrap text-ivory">{part}</span>
     ) : (
@@ -54,15 +56,15 @@ export function Ticker({ log, players }: { log: GameState['log']; players: GameS
   const entries = log.slice(-SHOWN).reverse()
   return (
     <section
-      aria-label="Activity"
+      aria-label={t('Activity')}
       className="flex h-36 shrink-0 flex-col overflow-hidden rounded-lg bg-[#0d0d10] ring-1 ring-white/8 lg:h-auto lg:max-h-80 lg:min-h-9 lg:flex-1 lg:basis-0"
     >
       <h2 className="flex shrink-0 items-center gap-3 px-3 pt-2 pb-1 font-display text-base text-ivory italic short:hidden">
-        History
+        {t('History')}
         <span aria-hidden className="h-px flex-1 bg-linear-to-r from-bone/40 to-transparent" />
       </h2>
       <ol aria-live="polite" aria-relevant="additions" className="history-fade min-h-0 flex-1 overflow-y-auto px-2 pt-1 pb-6 text-[13px] leading-snug">
-        {entries.length === 0 && <li className="px-1 text-mist">The table is set. Good luck!</li>}
+        {entries.length === 0 && <li className="px-1 text-mist">{t('The table is set. Good luck!')}</li>}
         <AnimatePresence initial={false}>
           {entries.map((entry, n) => (
             <Line key={entry.id} text={entry.text} names={names} newest={n === 0} oldest={n === entries.length - 1} />
@@ -77,7 +79,7 @@ function Line({ text, names, newest, oldest }: { text: string; names: string[]; 
   const line = readHistory(text, names)
   const Icon = ICONS[line.kind]
   const color = line.player === null ? '#d8d2c4' : playerColor(line.player)
-  const after = line.dice ? line.text.replace(/^rolls \d \+ \d/, '') : ''
+  const after = line.dice ? historyLine(line.text).replace(/^\S+ \d \+ \d/, '') : ''
   return (
     <motion.li
       initial={{ opacity: 0, height: 0, x: -10 }}
@@ -98,16 +100,16 @@ function Line({ text, names, newest, oldest }: { text: string; names: string[]; 
           {line.player !== null && <span className="font-semibold" style={{ color }}>{names[line.player]} </span>}
           {line.dice ? (
             <>
-              rolls{' '}
+              {t('rolls')}{' '}
               <span className="inline-flex gap-1 align-[-3px]">
                 <MiniDie value={line.dice[0]} />
                 <MiniDie value={line.dice[1]} />
               </span>
-              <span className="sr-only">{line.dice[0]} and {line.dice[1]}</span>
+              <span className="sr-only">{line.dice[0]} + {line.dice[1]}</span>
               {after}
             </>
           ) : (
-            <Words text={line.text} />
+            <Words text={historyLine(line.text)} />
           )}
         </p>
       </div>

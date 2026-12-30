@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import type { BillStack } from '../engine/money.ts'
 import { Emblem } from './Emblem.tsx'
 import { picture, slotFor } from './pictures.ts'
@@ -47,7 +48,7 @@ const VISIBLE = 5
 export function BillPile({ value, count }: BillStack) {
   const shown = Math.min(count, VISIBLE)
   return (
-    <li aria-label={`${count} ${count === 1 ? 'bill' : 'bills'} of ${money(value)}`} className="cash-slot rounded-lg px-1.5 pt-1 pb-1">
+    <li aria-label={t('{count} × {value} bills', { count, value: money(value) })} className="cash-slot rounded-lg px-1.5 pt-1 pb-1">
       <span aria-hidden className="relative block" style={{ paddingTop: VISIBLE * 1.5 }}>
         {count === 0 ? (
           <span className="block aspect-[2/1]" />

@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { Check, Copy, Crown, Minus, Plus, Share2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../engine/constants.ts'
@@ -5,6 +6,7 @@ import { inviteLink, leaveTable, setRivals, startOnline, useOnlineStore } from '
 import type { TableInfo } from '../online/protocol.ts'
 import { BoxLid } from './BoxLid.tsx'
 import { Button } from './Button.tsx'
+import { LanguageSwitch } from './LanguageSwitch.tsx'
 import { MoverIcon } from './MoverIcon.tsx'
 import { playerColor } from './theme.ts'
 
@@ -19,13 +21,14 @@ export function Lobby({ table }: { table: TableInfo }) {
   return (
     <BoxLid>
       <section className="onyx rounded-lg px-6 py-8 sm:px-10">
+        <LanguageSwitch />
         <h1 className="text-center font-display text-4xl leading-tight font-semibold text-ivory">
-          {hosting ? 'Invite your friends' : "You're at the table"}
+          {hosting ? t('Invite your friends') : t("You're at the table")}
         </h1>
         <Invitation code={table.code} />
 
         <h2 className="mt-6 mb-1.5 font-medium">
-          Players, {seats.length} of {MAX_PLAYERS}
+          {t('Players, {count} of {max}', { count: seats.length, max: MAX_PLAYERS })}
         </h2>
         <ul aria-live="polite" className="divide-y divide-bone/15 rounded-md border border-bone/40">
           {seats.map((seat, index) => (
@@ -34,7 +37,7 @@ export function Lobby({ table }: { table: TableInfo }) {
               <span className="min-w-0 flex-1 truncate font-medium">{seat.name}</span>
               <span className="flex items-center gap-1.5 text-sm text-mist">
                 {index === host && <Crown className="size-4 text-bone" aria-hidden />}
-                {[index === you && 'You', index === host && 'Host', seat.computer && 'Computer', !seat.online && 'Reconnecting']
+                {[index === you && t('You'), index === host && t('Host'), seat.computer && t('Computer'), !seat.online && t('Reconnecting')]
                   .filter(Boolean)
                   .join(', ')}
               </span>
@@ -44,13 +47,13 @@ export function Lobby({ table }: { table: TableInfo }) {
 
         {hosting && (
           <div className="mt-4 flex items-center justify-between gap-3">
-            <span>Computer rivals</span>
+            <span>{t('Computer rivals')}</span>
             <span className="flex items-center gap-3">
-              <Button aria-label="One fewer" disabled={rivals === 0} onClick={() => setRivals(rivals - 1)}>
+              <Button aria-label={t('One fewer')} disabled={rivals === 0} onClick={() => setRivals(rivals - 1)}>
                 <Minus className="size-4" aria-hidden />
               </Button>
               <span className="w-4 text-center text-lg font-semibold">{rivals}</span>
-              <Button aria-label="One more" disabled={seats.length >= MAX_PLAYERS} onClick={() => setRivals(rivals + 1)}>
+              <Button aria-label={t('One more')} disabled={seats.length >= MAX_PLAYERS} onClick={() => setRivals(rivals + 1)}>
                 <Plus className="size-4" aria-hidden />
               </Button>
             </span>
@@ -59,17 +62,17 @@ export function Lobby({ table }: { table: TableInfo }) {
 
         {hosting ? (
           <Button variant="primary" className="mt-6 w-full py-3 text-lg!" disabled={!enough || reconnecting} onClick={startOnline}>
-            {enough ? 'Start game' : 'Waiting for a friend to join…'}
+            {enough ? t('Start game') : t('Waiting for a friend to join…')}
           </Button>
         ) : (
           <p role="status" className="mt-6 text-center text-ivory">
-            Waiting for {seats[host]?.name ?? 'the host'} to start the game…
+            {t('Waiting for {name} to start the game…', { name: seats[host]?.name ?? t('the host') })}
           </p>
         )}
         <Button className="mt-2.5 w-full" onClick={leaveTable}>
-          Leave the table
+          {t('Leave the table')}
         </Button>
-        {reconnecting && <p role="status" className="mt-3 text-center text-sm text-[#ffb4a3]">Connection lost. Reconnecting…</p>}
+        {reconnecting && <p role="status" className="mt-3 text-center text-sm text-[#ffb4a3]">{t('Connection lost. Reconnecting…')}</p>}
       </section>
     </BoxLid>
   )
@@ -97,7 +100,7 @@ function Invitation({ code }: { code: string }) {
   return (
     <div className="mt-5">
       <label className="block font-medium">
-        Send this link
+        {t('Send this link')}
         <input
           ref={field}
           readOnly
@@ -109,24 +112,24 @@ function Invitation({ code }: { code: string }) {
       <div className="mt-2 flex gap-2 [&>button]:flex-1">
         <Button onClick={() => void copy()}>
           {copied ? <Check className="mr-1.5 inline size-4" aria-hidden /> : <Copy className="mr-1.5 inline size-4" aria-hidden />}
-          {copied ? 'Copied' : 'Copy link'}
+          {copied ? t('Copied') : t('Copy link')}
         </Button>
         {'share' in navigator && (
           <Button onClick={() => void navigator.share({ url: link }).catch(() => {})}>
             <Share2 className="mr-1.5 inline size-4" aria-hidden />
-            Share
+            {t('Share')}
           </Button>
         )}
       </div>
       {LOCAL.test(location.hostname) && (
         <p role="note" className="mt-2 text-sm leading-snug text-[#ffd9a0]">
-          This address only works on this computer. For a link friends can open, stop the game and run{' '}
+          {t('This address only works on this computer. For a link friends can open, stop the game and run')}{' '}
           <code className="font-semibold">npm run share</code>.
         </p>
       )}
       {HOME.test(location.hostname) && (
         <p role="note" className="mt-2 text-sm leading-snug text-[#ffd9a0]">
-          This link works for people on the same Wi-Fi as you.
+          {t('This link works for people on the same Wi-Fi as you.')}
         </p>
       )}
     </div>

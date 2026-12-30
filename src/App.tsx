@@ -7,6 +7,7 @@ import { SceneLayer } from './components/scene/SceneLayer.tsx'
 import { useViewStore } from './components/scene/viewStore.ts'
 import { SetupScreen } from './components/SetupScreen.tsx'
 import { useGameLoop } from './components/useGameLoop.ts'
+import { useLanguage } from './i18n/language.ts'
 import { act, leaveTable, openInvitation, playAgain, toggleOnlineSpeed, useOnlineStore } from './online/onlineStore.ts'
 import { useSound } from './audio/useSound.ts'
 import { useGameStore } from './store/gameStore.ts'
@@ -15,7 +16,12 @@ export default function App() {
   const store = useGameStore()
   useSound()
   const table = useOnlineStore((online) => online.table)
+  // Reading it here redraws every screen when it changes.
+  const language = useLanguage((store) => store.language)
   useEffect(openInvitation, [])
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
   return (
     <MotionConfig reducedMotion="user">
       <SceneLayer />

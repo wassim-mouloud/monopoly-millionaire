@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import type { ReactNode } from 'react'
 import { BOARD } from '../engine/board.ts'
 import type { GameState } from '../engine/types.ts'
@@ -16,7 +17,7 @@ interface Props {
 export function Board({ game, fleets, fast, onInspect, children }: Props) {
   return (
     <section
-      aria-label="Game board"
+      aria-label={t('Game board')}
       className="onyx-frame aspect-square w-full rounded-lg p-[0.9%] shadow-[0_2px_0_#1f1e1c,0_4px_0_#141312,0_7px_0_#14100a,0_9px_0_#070503,0_26px_45px_rgb(0_0_0/0.75)]"
     >
       <div className="onyx @container relative h-full w-full overflow-hidden rounded-[4px] ring-1 ring-ivory/70">

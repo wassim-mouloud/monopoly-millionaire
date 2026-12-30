@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { HOTEL_LEVEL } from '../engine/constants.ts'
 
 /** A little block with a lit roof, a front and a shaded side. */
@@ -24,7 +25,7 @@ function Block({ hotel }: { hotel: boolean }) {
 export function Buildings({ count, className = '' }: { count: number; className?: string }) {
   if (count === 0) return null
   const hotel = count === HOTEL_LEVEL
-  const label = hotel ? 'Hotel' : `${count} ${count === 1 ? 'house' : 'houses'}`
+  const label = hotel ? t('Hotel') : t(count === 1 ? '{count} house' : '{count} houses', { count })
   return (
     <span role="img" aria-label={label} className={`flex items-center justify-center ${className}`}>
       {Array.from({ length: hotel ? 1 : count }, (_, n) => (

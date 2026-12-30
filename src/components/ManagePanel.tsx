@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import type { ReactNode } from 'react'
 import { propertyAt } from '../engine/board.ts'
 import {
@@ -53,7 +54,7 @@ export function DebtPanel({ game, me, dispatch, onTrade }: DebtProps) {
   const debt = game.debts[0]
   if (!debt) return null
   const { cash } = getPlayer(game, me)
-  const creditor = debt.to === 'BANK' ? 'the bank' : getPlayer(game, debt.to).name
+  const creditor = debt.to === 'BANK' ? t('the bank') : getPlayer(game, debt.to).name
   const hopeless = cash + liquidationValue(game, me) < debt.amount
   const assets = ownedBy(game, me).filter(
     (index) => canMortgage(game, me, index) || getPropertyState(game, index).buildings > 0,
@@ -61,9 +62,9 @@ export function DebtPanel({ game, me, dispatch, onTrade }: DebtProps) {
   return (
     <div>
       <PanelTitle
-        note={`You owe ${creditor} ${money(debt.amount)} and hold ${money(cash)}. Raise ${money(debt.amount - cash)} more.`}
+        note={t('You owe {name} {debt} and hold {cash}. Raise {rest} more.', { name: creditor, debt: money(debt.amount), cash: money(cash), rest: money(debt.amount - cash) })}
       >
-        Raise the money
+        {t('Raise the money')}
       </PanelTitle>
       <ul>
         {assets.map((index) => {
@@ -72,14 +73,14 @@ export function DebtPanel({ game, me, dispatch, onTrade }: DebtProps) {
             <PropertyRow key={index} game={game} index={index}>
               {canMortgage(game, me, index) ? (
                 <Button onClick={() => dispatch({ type: 'MORTGAGE', property: index })}>
-                  Mortgage for {money(mortgage)}
+                  {t('Mortgage for {amount}', { amount: money(mortgage) })}
                 </Button>
               ) : (
                 <Button
                   disabled={!canSellBuilding(game, me, index)}
                   onClick={() => dispatch({ type: 'SELL_BUILDING', property: index })}
                 >
-                  Sell building for {money(buildCost / 2)}
+                  {t('Sell building for {amount}', { amount: money(buildCost / 2) })}
                 </Button>
               )}
             </PropertyRow>
@@ -88,17 +89,17 @@ export function DebtPanel({ game, me, dispatch, onTrade }: DebtProps) {
       </ul>
       <div className="mt-3 flex gap-2">
         <Button className="flex-1" onClick={onTrade}>
-          Offer a trade
+          {t('Offer a trade')}
         </Button>
         {hopeless && (
           <Button variant="danger" className="flex-1" onClick={() => dispatch({ type: 'DECLARE_BANKRUPTCY' })}>
-            Declare bankruptcy
+            {t('Declare bankruptcy')}
           </Button>
         )}
       </div>
       {hopeless && (
         <p className="mt-2 text-sm text-mist">
-          Selling everything to the bank won't cover this. A trade or a Secret Stash still could.
+          {t("Selling everything to the bank won't cover this. A trade or a Secret Stash still could.")}
         </p>
       )}
     </div>

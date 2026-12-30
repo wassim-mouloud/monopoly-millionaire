@@ -1,3 +1,4 @@
+import { cardText } from '../i18n/t.ts'
 import type { ReactNode } from 'react'
 import { getCard } from '../engine/cards.ts'
 import { picture, slotFor } from './pictures.ts'
@@ -354,7 +355,7 @@ export const oneLine = (text: string) => text.replaceAll(' / ', '\u00a0/\u00a0')
 
 /** The printed face: club name, picture, title and what happens. */
 export function ClubFront({ cardId, className }: { cardId: string; className: string }) {
-  const { title, text } = getCard(cardId)
+  const { title, text } = cardText(getCard(cardId))
   const side = sideOf(cardId)
   const { name, paper, ink, soft, line } = SIDES[side]
   const badge = picture(slotFor.badge(side))

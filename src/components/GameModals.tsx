@@ -68,7 +68,18 @@ function currentModal(props: Props): ReactElement | null {
     return <UpgradeModal key="upgrade" player={getPlayer(game, me)} fleet={fleets[me] ?? 'CARS'} dispatch={dispatch} />
   }
   if (mine && game.phase === 'BUILD') {
-    return <BuildDrawer key="build" game={game} me={me} dispatch={dispatch} />
+    return (
+      <BuildDrawer
+        key="build"
+        game={game}
+        me={me}
+        dispatch={dispatch}
+        onTrade={() => {
+          dispatch({ type: 'CLOSE_BUILD' })
+          setPanel({ kind: 'TRADE' })
+        }}
+      />
+    )
   }
   if (inspecting !== null) {
     return <DeedDialog key="deed" game={game} index={inspecting} onClose={() => onInspect(null)} />

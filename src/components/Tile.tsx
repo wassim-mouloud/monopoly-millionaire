@@ -1,5 +1,7 @@
+import { t, tr } from '../i18n/t.ts'
 import { ArrowLeft, CarFront, Grid2x2X } from 'lucide-react'
 import { BOARD } from '../engine/board.ts'
+import { isFrench } from '../i18n/language.ts'
 import type { GameState, PropertySpace, Space } from '../engine/types.ts'
 import { Buildings } from './Buildings.tsx'
 import { ChanceMark } from './ChanceMark.tsx'
@@ -66,8 +68,8 @@ export function Tile({ game, index, onInspect }: Props) {
 export function describe(game: GameState, index: number, space: PropertySpace): string {
   const property = game.properties[index]
   const owner = property?.owner != null ? game.players[property.owner]?.name : null
-  const status = owner ? `owned by ${owner}` : `unowned, ${money(space.price)}`
-  return `${space.name}, ${status}${property?.mortgaged ? ', mortgaged' : ''}. Show title deed`
+  const status = owner ? t('owned by {name}', { name: owner }) : t('unowned, {price}', { price: money(space.price) })
+  return t('{label}. Show title deed', { label: `${space.name}, ${status}${property?.mortgaged ? `, ${t('mortgaged')}` : ''}` })
 }
 
 function PropertyFace({ game, index, space }: { game: GameState; index: number; space: PropertySpace }) {
@@ -129,13 +131,13 @@ function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
   const icon = 'h-auto w-[3.6cqw] shrink-0 text-bone'
   const face = 'flex h-full w-full flex-col items-center justify-center gap-[5%] p-[4%]'
   const photo = picture(slotFor.space(space))
-  if (photo) return <img src={photo} alt={space.name} className="size-full object-cover" />
+  if (photo) return <img src={photo} alt={tr(space.name)} className="size-full object-cover" />
   switch (space.kind) {
     case 'GO':
       return (
         <div className={`${face} satin text-ink`}>
           <span className="text-[1.15cqw] leading-none font-medium">M150k · 200k · 250k</span>
-          <span className="font-display text-[5.6cqw] leading-none font-bold">GO</span>
+          <span className={`font-display leading-none font-bold ${isFrench() ? 'text-[2.5cqw]' : 'text-[5.6cqw]'}`}>{t('GO')}</span>
           <ArrowLeft className="h-auto w-[4.5cqw]" strokeWidth={2.5} aria-hidden />
         </div>
       )
@@ -143,21 +145,21 @@ function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
       return (
         <div className={face}>
           <Grid2x2X className={icon} aria-hidden />
-          <span className={LABEL}>Kharrouba / Just Visiting</span>
+          <span className={LABEL}>{t('Kharrouba / Just Visiting')}</span>
         </div>
       )
     case 'FREE_PARKING':
       return (
         <div className={face}>
           <CarFront className={icon} aria-hidden />
-          <span className={LABEL}>Free Parking</span>
+          <span className={LABEL}>{t('Free Parking')}</span>
         </div>
       )
     case 'GO_TO_JAIL':
       return (
         <div className={face}>
           <Officer className="min-h-0 w-[72%] flex-1" />
-          <span className={LABEL}>Go To Kharrouba</span>
+          <span className={LABEL}>{t('Go To Kharrouba')}</span>
         </div>
       )
     case 'CARD':
@@ -168,7 +170,7 @@ function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
           ) : (
             <Diamond className="h-auto w-[6.2cqw] shrink-0" />
           )}
-          <span className={LABEL}>{space.name}</span>
+          <span className={LABEL}>{tr(space.name)}</span>
         </div>
       )
   }

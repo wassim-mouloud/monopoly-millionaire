@@ -1,3 +1,4 @@
+import { t } from '../i18n/t.ts'
 import { useState } from 'react'
 import { BOARD } from '../engine/board.ts'
 import type { Dice, GameAction, GameState } from '../engine/types.ts'
@@ -77,7 +78,7 @@ export function GameScreen(props: GameScreenProps) {
           <div className={`${PANEL} shrink-0 max-lg:order-5`}>
             <RailHeader {...props} />
           </div>
-          <section aria-label="Players" className="scroll-bone pointer-events-auto min-h-0 max-lg:order-2 lg:shrink lg:overflow-y-auto lg:p-0.5">
+          <section aria-label={t('Players')} className="scroll-bone pointer-events-auto min-h-0 max-lg:order-2 lg:shrink lg:overflow-y-auto lg:p-0.5">
             <Players game={game} fleets={fleets} onInspect={inspect} />
           </section>
           <div className="pointer-events-auto max-lg:order-3 lg:flex lg:min-h-9 lg:flex-1 lg:flex-col">
@@ -107,7 +108,7 @@ export function GameScreen(props: GameScreenProps) {
         </div>
 
         <div className="contents min-h-0 flex-col gap-2 lg:flex lg:p-2 lg:pb-0">
-          <section aria-label="This turn" className={`${PANEL} scroll-bone min-h-24 p-3.5! max-lg:order-1 lg:overflow-y-auto`}>
+          <section aria-label={t('This turn')} className={`${PANEL} scroll-bone min-h-24 p-3.5! max-lg:order-1 lg:overflow-y-auto`}>
             {now}
           </section>
           <div className={`${PANEL} max-lg:order-4 lg:mt-auto lg:shrink-0 short:hidden`}>
@@ -128,7 +129,7 @@ export function GameScreen(props: GameScreenProps) {
 function BoardByKeyboard({ game }: { game: GameState }) {
   const { inspect, hover } = useViewStore()
   return (
-    <ul aria-label="Properties on the board" className="sr-only">
+    <ul aria-label={t('Properties on the board')} className="sr-only">
       {BOARD.map(
         (space, index) =>
           space.kind === 'PROPERTY' && (
