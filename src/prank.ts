@@ -4,7 +4,7 @@
  */
 export const PRANK = {
   /** The name your friend plays under. Left empty, everyone gets it on their own screen. */
-  victim: '',
+  victim: 'Rafik',
   /** Which of the friend's turns each joke happens on. */
   bankerRound: 3,
   jackpotRound: 6,
