@@ -5,7 +5,7 @@ import type { ComponentRef } from 'react'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 import type { GameState } from '../../engine/types.ts'
 import { sideWidth, SPAN, tilePoint } from '../geometry.ts'
-import { spots } from './Pieces.tsx'
+import { impact, spots } from './Pieces.tsx'
 import { prefersStill } from './motion.ts'
 import { useViewStore } from './viewStore.ts'
 
@@ -68,6 +68,9 @@ export function CameraRig({ game }: { game: GameState | null }) {
     lens.position.lerp(goal, pull)
     looking.current.lerp(aim, pull)
     lens.lookAt(looking.current)
+    // The table jumps a little when the dice hit it.
+    const since = (performance.now() - impact.at) / 1_000
+    if (!still && since < 0.35) lens.rotateZ(Math.sin(since * 70) * 0.004 * (1 - since / 0.35))
     controls.current?.target.copy(looking.current)
   })
 

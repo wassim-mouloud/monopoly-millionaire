@@ -6,7 +6,6 @@ import type { ReactNode } from 'react'
 import { ExtrudeGeometry, MathUtils, PlaneGeometry, ShaderChunk, Shape, Vector2 } from 'three'
 import type { Group, MeshStandardMaterial, Texture } from 'three'
 import { BOARD, PROPERTY_INDEXES } from '../../engine/board.ts'
-import { getCard } from '../../engine/cards.ts'
 import { HOTEL_LEVEL } from '../../engine/constants.ts'
 import { getRent } from '../../engine/rules.ts'
 import type { DeckName, GameState } from '../../engine/types.ts'
@@ -353,8 +352,7 @@ export function Decks({ game }: { game: GameState }) {
 }
 
 function DrawnCard({ cardId, back, turn }: { cardId: string; back: Texture | null; turn: number }) {
-  const card = getCard(cardId)
-  const front = usePainted(`front-${cardId}`, () => cardFront(card.title, card.text))
+  const front = usePainted(`front-${cardId}`, () => cardFront(cardId))
   const ref = useRef<Group>(null)
   useAppear(1_000, 0, (raw) => {
     const t = easeInOut(raw)

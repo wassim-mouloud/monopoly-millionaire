@@ -14,7 +14,7 @@ function render(game: GameState): string {
   return renderToString(
     <GameScreen
       game={game}
-      fleets={['SEA', 'AIR', 'SEA']}
+      fleets={['BOATS', 'PLANES', 'CARS']}
       dice={[3, 4]}
       throws={1}
       fast={false}
@@ -107,7 +107,7 @@ describe('GameScreen', () => {
 
   it('compares both tiers when offering an upgrade', () => {
     const html = screens.get('me PASSING_GO_UPGRADE') ?? ''
-    for (const perk of ['Rowboat', 'Speedboat', 'M150k', 'M200k', 'Doubles', '8 or more']) {
+    for (const perk of ['Fishing Boat', 'Corsair Xebec', 'M150k', 'M200k', 'Doubles', '8 or more']) {
       expect(html).toContain(perk)
     }
   })

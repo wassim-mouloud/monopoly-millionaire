@@ -25,7 +25,7 @@ export function Movers({ game, fleets, fast }: Props) {
             key={player.id}
             game={game}
             player={player}
-            fleet={fleets[player.id] ?? 'SEA'}
+            fleet={fleets[player.id] ?? 'CARS'}
             fast={fast}
           />
         ))}

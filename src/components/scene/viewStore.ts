@@ -26,12 +26,9 @@ interface ViewStore {
   hovered: number | null
   /** The player whose properties stand out on the board. */
   spotlight: number | null
-  /** For a joke, a friend's portrait is on the money. */
-  banker: boolean
   setCamera: (camera: CameraView) => void
   inspect: (index: number | null) => void
   hover: (index: number | null) => void
-  setBanker: (banker: boolean) => void
   setSpotlight: (player: number | null) => void
   setLaidOut: (laidOut: boolean) => void
   goFlat: () => void
@@ -45,11 +42,9 @@ export const useViewStore = create<ViewStore>()((set) => ({
   inspecting: null,
   hovered: null,
   spotlight: null,
-  banker: false,
   setCamera: (camera) => set((view) => ({ camera, shot: view.shot + 1 })),
   inspect: (inspecting) => set({ inspecting }),
   hover: (hovered) => set({ hovered }),
-  setBanker: (banker) => set({ banker }),
   setSpotlight: (spotlight) => set({ spotlight }),
   setLaidOut: (laidOut) => set({ laidOut }),
   goFlat: () => set({ flat: true }),

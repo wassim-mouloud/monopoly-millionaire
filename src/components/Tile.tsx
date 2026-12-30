@@ -143,7 +143,7 @@ function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
       return (
         <div className={face}>
           <Grid2x2X className={icon} aria-hidden />
-          <span className={LABEL}>Jail / Just Visiting</span>
+          <span className={LABEL}>Kharrouba / Just Visiting</span>
         </div>
       )
     case 'FREE_PARKING':
@@ -157,7 +157,7 @@ function SpecialFace({ space }: { space: Exclude<Space, PropertySpace> }) {
       return (
         <div className={face}>
           <Officer className="min-h-0 w-[72%] flex-1" />
-          <span className={LABEL}>Go To Jail</span>
+          <span className={LABEL}>Go To Kharrouba</span>
         </div>
       )
     case 'CARD':

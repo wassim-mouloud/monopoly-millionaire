@@ -34,7 +34,7 @@ function sitDown(count = 2, seed = 1) {
   const table = new Table('TESTTEST', () => `key-${keys++}`, () => seed)
   const people = Array.from({ length: count }, (_, n) => {
     const person = browser()
-    expect(table.join(person.line, `P${n}`, 'SEA')).toBeNull()
+    expect(table.join(person.line, `P${n}`, 'BOATS')).toBeNull()
     return person
   })
   const [ann, bob] = people
@@ -57,7 +57,7 @@ describe('sitting down', () => {
   it('tells everyone who is there, and keeps names apart', () => {
     const { table, ann } = sitDown()
     const twin = browser()
-    table.join(twin.line, 'P0', 'AIR')
+    table.join(twin.line, 'P0', 'PLANES')
     expect(ann.table.seats.map((seat) => seat.name)).toEqual(['P0', 'P1', 'P0 2'])
     expect([ann.table.you, twin.table.you, twin.table.host]).toEqual([0, 2, 0])
   })
@@ -66,10 +66,10 @@ describe('sitting down', () => {
     const { table, ann } = sitDown()
     table.handle(ann.line, { type: 'rivals', count: 9 })
     expect(ann.table.seats.map((seat) => seat.computer)).toEqual([false, false, true, true])
-    expect(table.join(browser().line, 'Cy', 'SEA')).toBeNull()
-    expect(table.join(browser().line, 'Di', 'SEA')).toBeNull()
+    expect(table.join(browser().line, 'Cy', 'BOATS')).toBeNull()
+    expect(table.join(browser().line, 'Di', 'BOATS')).toBeNull()
     expect(ann.table.seats.some((seat) => seat.computer)).toBe(false)
-    expect(table.join(browser().line, 'Ed', 'SEA')).toMatch(/full/)
+    expect(table.join(browser().line, 'Ed', 'BOATS')).toMatch(/full/)
   })
 
   it('lets only the host start, and nobody join afterwards', () => {
@@ -78,7 +78,7 @@ describe('sitting down', () => {
     expect(ann.game).toBeUndefined()
     table.handle(ann.line, { type: 'start' })
     expect(ann.game.players.map((player) => player.name)).toEqual(['P0', 'P1'])
-    expect(table.join(browser().line, 'Late', 'SEA')).toMatch(/already started/)
+    expect(table.join(browser().line, 'Late', 'BOATS')).toMatch(/already started/)
   })
 
   it('passes the host\'s role on when they leave', () => {
@@ -143,11 +143,11 @@ describe('playing', () => {
     const { table, person, active } = started()
     const turn = active()
     const name = `P${turn}`
-    expect(table.join(browser().line, name, 'SEA')).toMatch(/already started/)
+    expect(table.join(browser().line, name, 'BOATS')).toMatch(/already started/)
     table.lost(person(turn).line)
     const back = browser()
-    expect(table.join(browser().line, 'Stranger', 'SEA')).toMatch(/same name/)
-    expect(table.join(back.line, name.toLowerCase(), 'SEA')).toBeNull()
+    expect(table.join(browser().line, 'Stranger', 'BOATS')).toMatch(/same name/)
+    expect(table.join(back.line, name.toLowerCase(), 'BOATS')).toBeNull()
     expect(back.table).toMatchObject({ you: turn, playing: true })
     expect(table.comeBack(browser().line, person(turn).key)).toMatch(/gone/)
   })

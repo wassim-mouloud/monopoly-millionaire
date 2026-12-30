@@ -1,3 +1,4 @@
+import { FLEETS } from '../../fleets.ts'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -8,17 +9,18 @@ import type { BillStack } from '../../engine/money.ts'
 import type { Dice, GameState, Player } from '../../engine/types.ts'
 import type { Fleet } from '../../store/gameStore.ts'
 import { BANK_SPOTS, pathBetween, tilePoint, tileRect } from '../geometry.ts'
-import { picture } from '../pictures.ts'
 import { playerColor } from '../theme.ts'
 import { DICE_MS, moveDuration, pace } from '../timing.ts'
 import { Gold, Slab, usePainted } from './materials.tsx'
 import { bounceOut, clamp01, cubeLift, DIE_FACES, dieRest, easeInOut, easeOut, prefersStill, useAppear } from './motion.ts'
 import { BASE_RADIUS, MoverModel } from './MoverModel.tsx'
 import { billTexture } from './paint.tsx'
-import { useViewStore } from './viewStore.ts'
+import { Footsteps } from './Effects.tsx'
 
 /** Where each mover is right now, shared with the camera and the flying cash. */
 export const spots = new Map<number, Vector3>()
+/** When the dice last hit the board, so the camera can feel it. */
+export const impact = { at: -Infinity }
 
 /** Movers sharing a space stand apart. */
 const SLOTS = [[-0.22, -0.1], [0.22, 0.38], [-0.22, 0.46], [0.22, -0.2]] as const
@@ -45,8 +47,15 @@ export function Movers({ game, fleets, fast }: { game: GameState; fleets: Fleet[
   return game.players
     .filter((player) => !player.bankrupt)
     .map((player) => (
-      <Mover key={player.id} game={game} player={player} fleet={fleets[player.id] ?? 'SEA'} fast={fast} />
+      <Mover key={player.id} game={game} player={player} fleet={fleets[player.id] ?? 'CARS'} fast={fast} />
     ))
+}
+
+const SWAY: Record<Fleet, [pace: number, reach: number]> = {
+  CARS: [2, 0.014],
+  MOTOS: [1.6, 0.07],
+  BOATS: [2.2, 0.045],
+  PLANES: [1.4, 0.045],
 }
 
 function Mover({ game, player, fleet, fast }: { game: GameState; player: Player; fleet: Fleet; fast: boolean }) {
@@ -59,10 +68,13 @@ function Mover({ game, player, fleet, fast }: { game: GameState; player: Player;
   const ring = useRef<Mesh>(null)
   const journey = useRef<Journey | null>(null)
   const position = useRef(at.clone())
+  const land = useRef<(x: number, z: number) => void>(() => {})
+  const lastStep = useRef(0)
   const heading = useRef(Math.PI + tilePoint(player.position).turn)
 
   useLayoutEffect(() => {
     if (!movement) return
+    lastStep.current = 0
     journey.current = {
       points: pathBetween(movement.from, movement.to).map((space) => standAt(game, player, space).at),
       start: performance.now(),
@@ -77,7 +89,7 @@ function Mover({ game, player, fleet, fast }: { game: GameState; player: Player;
     if (!body.current || !lean.current) return
     const now = performance.now()
     const still = prefersStill()
-    // Being sent somewhere (Jail, a trip) is one great leap.
+    // Being sent somewhere (Kharrouba, a trip) is one great leap.
     if (!movement && !journey.current && position.current.distanceTo(at) > 1.6) {
       journey.current = { points: [position.current.clone(), at], start: now, ms: 900, height: 2.4 }
     }
@@ -90,6 +102,10 @@ function Mover({ game, player, fleet, fast }: { game: GameState; player: Player;
       const along = t * (trip.points.length - 1)
       const step = Math.min(Math.floor(along), trip.points.length - 2)
       const [a, b] = [trip.points[step], trip.points[step + 1]]
+      const touched = t === 1 ? trip.points.length - 1 : step
+      const under = trip.points[touched]
+      if (touched > lastStep.current && under) land.current(under.x, under.z)
+      lastStep.current = touched
       if (a && b) {
         const part = along - step
         position.current.lerpVectors(a, b, easeInOut(part) * 0.6 + part * 0.4)
@@ -97,7 +113,10 @@ function Mover({ game, player, fleet, fast }: { game: GameState; player: Player;
         squash = Math.max(0, 1 - Math.min(part, 1 - part) * 9) * 0.14
         goal = Math.atan2(-(b.z - a.z), b.x - a.x)
       }
-      if (t === 1 && !movement) journey.current = null
+      if (t === 1 && !movement) {
+        journey.current = null
+        lastStep.current = 0
+      }
     } else {
       position.current.x = MathUtils.damp(position.current.x, at.x, 7, delta)
       position.current.z = MathUtils.damp(position.current.z, at.z, 7, delta)
@@ -108,8 +127,9 @@ function Mover({ game, player, fleet, fast }: { game: GameState; player: Player;
     body.current.rotation.y = heading.current
     const size = MathUtils.damp(body.current.scale.x, crowded && !trip ? 0.8 : 1, 8, delta)
     body.current.scale.set(size, size * (1 - squash), size)
-    // Boats rock and aircraft bank while it's their turn; everything tips into a hop.
-    const sway = still || !current ? 0 : Math.sin(clock.elapsedTime * (fleet === 'SEA' ? 2.2 : 1.4)) * 0.045
+    // Boats rock, aircraft bank and motorcycles lean while it's their turn; everything tips into a hop.
+    const [pace, reach] = SWAY[fleet]
+    const sway = still || !current ? 0 : Math.sin(clock.elapsedTime * pace) * reach
     lean.current.rotation.set(sway, 0, trip && !still ? hop * 0.22 : sway * 0.6)
     if (ring.current) {
       ring.current.visible = current
@@ -128,6 +148,7 @@ function Mover({ game, player, fleet, fast }: { game: GameState; player: Player;
           </Arrival>
         </group>
       </group>
+      <Footsteps color={color} land={land} />
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[BASE_RADIUS[player.tier] + 0.05, BASE_RADIUS[player.tier] + 0.1, 48]} />
         <meshBasicMaterial color={color} transparent opacity={0.9} depthWrite={false} />
@@ -212,6 +233,7 @@ const PIPS: Record<number, readonly (readonly [number, number])[]> = {
   5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]],
   6: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]],
 }
+const FLOAT_AXIS = new Vector3(0.75, 0.5, 0.35).normalize()
 const PIP = new SphereGeometry(0.046, 18, 12).scale(1, 0.22, 1)
 
 /** Repeatable per throw, so a redraw never moves resting dice. */
@@ -220,20 +242,30 @@ const scatter = (n: number) => {
   return value - Math.floor(value)
 }
 
-export function RollingDice({ dice, throws, fast, thrower }: { dice: Dice; throws: number; fast: boolean; thrower: number }) {
-  return ([0, 1] as const).map((n) => (
-    <Die key={n} n={n} value={dice[n]} throws={throws} fast={fast} thrower={thrower} />
-  ))
+interface DiceProps {
+  dice: Dice
+  throws: number
+  fast: boolean
+  thrower: number
+  /** It's this person's throw, so the dice float up and turn while they wait. */
+  ready: boolean
 }
 
-function Die({ n, value, throws, fast, thrower }: { n: 0 | 1; value: number; throws: number; fast: boolean; thrower: number }) {
+export function RollingDice({ dice, ...rest }: DiceProps) {
+  return ([0, 1] as const).map((n) => <Die key={n} n={n} value={dice[n]} {...rest} />)
+}
+
+function Die({ n, value, throws, fast, thrower, ready }: Omit<DiceProps, 'dice'> & { n: 0 | 1; value: number }) {
+  const lift = useRef(0)
+  const float = useRef(new Quaternion())
   const ref = useRef<Group>(null)
   const start = useRef(-Infinity)
+  const hit = useRef(true)
   const first = useRef(throws)
   const plan = useMemo(() => {
     const seed = throws * 2 + n
     const side = n === 0 ? -1 : 1
-    const end = new Vector3(side * (0.42 + scatter(seed) * 0.5), 0, 1.35 + scatter(seed + 50) * 1.1)
+    const end = new Vector3(side * (0.42 + scatter(seed) * 0.4), 0, 1.55 + scatter(seed + 50) * 0.35)
     const [fromX, fromZ] = THROW_FROM[thrower % THROW_FROM.length] ?? [0, 6.5]
     const begin = new Vector3(fromX + side * 0.4, 0, fromZ)
     const path = end.clone().sub(begin)
@@ -246,19 +278,33 @@ function Die({ n, value, throws, fast, thrower }: { n: 0 | 1; value: number; thr
   }, [throws, value, n])
 
   useLayoutEffect(() => {
-    if (throws !== first.current) start.current = performance.now()
+    if (throws !== first.current) {
+      start.current = performance.now()
+      hit.current = false
+    }
     first.current = -1
   }, [throws])
 
   const spin = useRef(new Quaternion())
-  useFrame(() => {
+  useFrame(({ clock }, delta) => {
     if (!ref.current) return
     const t = prefersStill() ? 1 : clamp01((performance.now() - start.current) / pace(DICE_MS, fast))
+    if (!hit.current && t > 0.4) {
+      hit.current = true
+      impact.at = performance.now()
+    }
     const travelled = 1 - (1 - t) ** 2.4
     ref.current.position.lerpVectors(plan.begin, plan.end, travelled)
     spin.current.setFromAxisAngle(plan.axis, (-(1 - travelled) * plan.length) / (DIE * 0.42))
     ref.current.quaternion.copy(spin.current).multiply(plan.rest)
     ref.current.position.y = 2.4 * (1 - bounceOut(clamp01(t / 0.8))) + cubeLift(ref.current.quaternion, DIE * 0.96)
+    lift.current = t < 1 ? 0 : MathUtils.damp(lift.current, ready && !prefersStill() ? 1 : 0, 5, delta)
+    if (lift.current < 0.001) return
+    // Floating: a slow turn on a tilted axis, each die in its own time.
+    const time = clock.elapsedTime + n * 1.7
+    float.current.setFromAxisAngle(FLOAT_AXIS, Math.sin(time * 0.7) * 0.75 * lift.current)
+    ref.current.quaternion.premultiply(float.current)
+    ref.current.position.y += lift.current * (0.55 + Math.sin(time * 1.6) * 0.07)
   })
 
   return (
@@ -296,11 +342,7 @@ export function Bank() {
 }
 
 function BillSlab({ value, height, width }: { value: BillStack['value']; height: number; width: number }) {
-  const joking = useViewStore((view) => view.banker)
-  const plain = usePainted(`bill-${value}`, () => billTexture(value))
-  // Painted ahead of time, so the money changes in an instant.
-  const portrait = usePainted(picture('troll') ? `troll-${value}` : null, () => billTexture(value, 'troll'))
-  const texture = (joking && portrait) || plain
+  const texture = usePainted(`bill-${value}`, () => billTexture(value))
   return <Slab size={[width, height, width / 2]} top={texture} bottom={texture} edge="#ddd3b6" />
 }
 
@@ -369,14 +411,15 @@ function FlyingBill({ payment, n }: { payment: Payment; n: number }) {
   )
 }
 
-/** The six pieces on show around the box before a game starts. */
+/** The twelve pieces on show around the box before a game starts. */
 export function Showcase() {
-  const pieces = (['SEA', 'AIR'] as const).flatMap((fleet) =>
-    ([1, 3, 5] as const).map((tier, n) => ({ fleet, tier, side: fleet === 'SEA' ? -1 : 1, n })),
+  const pieces = FLEETS.flatMap((fleet, line) =>
+    ([1, 3, 5] as const).map((tier, n) => ({ fleet, tier, line, n })),
   )
-  return pieces.map(({ fleet, tier, side, n }) => (
-    <Turntable key={`${fleet}${tier}`} x={side * (5.6 + n * 0.35)} z={3 - n * 2.9} phase={n + side}>
-      <MoverModel fleet={fleet} tier={tier} color={playerColor(side === -1 ? 0 : 1)} />
+  // Two families on each side of the box, the first tier nearest.
+  return pieces.map(({ fleet, tier, line, n }) => (
+    <Turntable key={`${fleet}${tier}`} x={([-7.1, -4.9, 4.9, 7.1][line] ?? 0) * (1 + n * 0.09)} z={3 - n * 2.9} phase={n + line}>
+      <MoverModel fleet={fleet} tier={tier} color={playerColor(line)} />
     </Turntable>
   ))
 }
@@ -387,7 +430,7 @@ function Turntable({ x, z, phase, children }: { x: number; z: number; phase: num
     if (ref.current) ref.current.rotation.y = phase + (prefersStill() ? 0.6 : clock.elapsedTime * 0.35)
   })
   return (
-    <group ref={ref} position={[x, -0.22, z]} scale={2.3}>
+    <group ref={ref} position={[x, -0.22, z]} scale={1.85}>
       {children}
     </group>
   )

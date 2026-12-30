@@ -114,23 +114,6 @@ const RECIPES: Record<Cue, Recipe> = {
       tone(ctx, out, at + 0.7 + n * 0.11, { frequency: 2_093 * 2 ** (n / 6), peak: 0.05, decay: 0.4 })
     }
   },
-
-  // A muted horn losing heart: a few falling notes, the last one sagging.
-  FLOP: (ctx, out, at) => {
-    const mute = ctx.createBiquadFilter()
-    mute.type = 'lowpass'
-    mute.frequency.value = 1_100
-    mute.connect(out)
-    for (const [delay, from, to, decay] of [[0, 294, 285, 0.3], [0.34, 262, 252, 0.3], [0.68, 220, 146, 1]] as const) {
-      const horn = ctx.createOscillator()
-      horn.type = 'sawtooth'
-      horn.frequency.setValueAtTime(from, at + delay)
-      horn.frequency.exponentialRampToValueAtTime(to, at + delay + decay)
-      horn.connect(envelope(ctx, mute, at + delay, 0.4, 0.03, decay))
-      horn.start(at + delay)
-      horn.stop(at + delay + decay + 0.06)
-    }
-  },
 }
 
 /** Kept low: these sit under the game rather than on top of it. */

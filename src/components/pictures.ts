@@ -12,7 +12,7 @@ const files = import.meta.glob<string>('../art/*.{jpg,jpeg,png,webp,svg}', {
 })
 
 export const slug = (name: string) =>
-  name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 const bySlot = new Map(
   Object.entries(files).map(([path, url]) => [slug(path.replace(/^.*\/|\.[^.]+$/g, '')), url]),
@@ -26,6 +26,8 @@ export const slotFor = {
     space.kind === 'CARD' ? `${space.deck.toLowerCase()}-space` : slug(space.kind),
   cardFront: (title: string) => `card-${slug(title)}`,
   cardBack: (deck: DeckName | 'FORTUNE') => `${deck.toLowerCase()}-back`,
+  /** A club's badge, printed at the top of its football cards. */
+  badge: (side: 'BARCA' | 'MADRID') => `badge-${side.toLowerCase()}`,
   mover: (name: string) => slug(name),
   bill: (value: number) => `bill-${value / 1_000}k`,
 }
@@ -47,10 +49,10 @@ export function allSlots(): string[] {
     ...new Set(titles.map(slotFor.cardFront)),
     ...(['CHANCE', 'LIFESTYLE', 'FORTUNE'] as const).map(slotFor.cardBack),
     'card-back',
+    ...(['BARCA', 'MADRID'] as const).map(slotFor.badge),
     ...movers.map(slotFor.mover),
     ...BILL_DENOMINATIONS.map(slotFor.bill),
     'board-center',
     'table',
-    'troll',
   ]
 }

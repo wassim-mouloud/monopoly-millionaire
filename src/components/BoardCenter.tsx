@@ -40,7 +40,7 @@ export function BoardCenter({ children }: { children: ReactNode }) {
           </span>
         ))}
       </div>
-      <div className={PLACED} style={at(0, 2.35)}>
+      <div className={PLACED} style={at(0, 1.95)}>
         {children}
       </div>
     </>

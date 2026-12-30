@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PlayerConfig } from '../engine/setup.ts'
-import type { Fleet } from '../store/gameStore.ts'
+import { FLEETS, freshFleet } from '../fleets.ts'
+import type { Fleet } from '../fleets.ts'
 import { createTable, forgetInvitation, joinTable, returnToSeat, useOnlineStore } from '../online/onlineStore.ts'
 import { BoxLid } from './BoxLid.tsx'
 import { Button } from './Button.tsx'
@@ -11,14 +12,13 @@ import { useViewStore } from './scene/viewStore.ts'
 import { MOVER_NAMES, playerColor } from './theme.ts'
 
 const RIVALS = ['Victoria', 'Sterling', 'Margaux']
-const FLEETS: Fleet[] = ['SEA', 'AIR']
-const FLEET_LABELS: Record<Fleet, string> = { SEA: 'By sea', AIR: 'By air' }
+const FLEET_LABELS: Record<Fleet, string> = { CARS: 'Cars', MOTOS: 'Motorcycles', BOATS: 'Boats', PLANES: 'Planes' }
 
 export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fleets: Fleet[]) => void }) {
   const flat = useViewStore((view) => view.flat)
   const [name, setName] = useState('')
   const [rivals, setRivals] = useState(2)
-  const [fleet, setFleet] = useState<Fleet>('SEA')
+  const [fleet, setFleet] = useState<Fleet>('CARS')
   const [friends, setFriends] = useState(false)
   const { invitation, canReturn, busy, problem } = useOnlineStore()
 
@@ -26,23 +26,21 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
     if (invitation) return joinTable(name, fleet)
     if (friends) return createTable(name, fleet)
     const bots = RIVALS.slice(0, rivals).map((rival) => ({ name: rival, isAI: true }))
-    const other: Fleet = fleet === 'SEA' ? 'AIR' : 'SEA'
-    onStart(
-      [{ name: name.trim() || 'Player 1', isAI: false }, ...bots],
-      [fleet, ...bots.map((_, n) => (n % 2 === 0 ? other : fleet))],
-    )
+    const fleets = [fleet]
+    for (const _ of bots) fleets.push(freshFleet(fleets))
+    onStart([{ name: name.trim() || 'Player 1', isAI: false }, ...bots], fleets)
   }
 
   return (
     <BoxLid>
         <form
-          className="onyx rounded-lg px-6 py-8 sm:px-10"
+          className="onyx rounded-lg px-6 py-6 sm:px-10"
           onSubmit={(event) => {
             event.preventDefault()
             start()
           }}
         >
-          <Emblem className="mx-auto mb-3 w-32" />
+          <Emblem className="mx-auto mb-2 w-24" />
           <h1 className="text-center font-display text-5xl leading-[0.95] font-semibold text-ivory">
             <Wordmark />
           </h1>
@@ -56,7 +54,7 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
             </p>
           )}
 
-          <label className="mt-7 block font-medium">
+          <label className="mt-5 block font-medium">
             Your name
             <input
               value={name}
@@ -100,14 +98,14 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
           </Choice>
           )}
 
-          <Choice legend="How will you travel?">
+          <Choice legend="How will you travel?" grid>
             {FLEETS.map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={fleet === option}
                 onClick={() => setFleet(option)}
-                className={`flex flex-1 flex-col rounded-md border p-3 text-left ${fleet === option ? 'border-ivory bg-onyx-raised ring-1 ring-ivory' : 'border-bone/40 hover:bg-onyx-raised/60'}`}
+                className={`flex flex-col rounded-md border px-3 py-2 text-left ${fleet === option ? 'border-ivory bg-onyx-raised ring-1 ring-ivory' : 'border-bone/40 hover:bg-onyx-raised/60'}`}
               >
                 <span className="font-medium">{FLEET_LABELS[option]}</span>
                 <span className="mt-1 flex items-end gap-1.5">
@@ -115,15 +113,16 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
                   <MoverIcon fleet={option} tier={3} color={playerColor(0)} className="w-[31%]" />
                   <MoverIcon fleet={option} tier={5} color={playerColor(0)} className="w-[39%]" />
                 </span>
-                <span className="mt-1.5 block text-sm leading-snug text-mist">
-                  {Object.values(MOVER_NAMES[option]).join(', ')}
-                </span>
               </button>
             ))}
           </Choice>
 
+          <p aria-live="polite" className="mt-2 text-center text-sm text-mist">
+            {Object.values(MOVER_NAMES[fleet]).join(' → ')}
+          </p>
+
           {problem && <p role="alert" className="mt-5 text-center text-[#ffb4a3]">{problem}</p>}
-          <Button type="submit" variant="primary" disabled={busy} className="mt-7 w-full py-3 text-lg!">
+          <Button type="submit" variant="primary" disabled={busy} className="mt-5 w-full py-3 text-lg!">
             {busy ? 'Connecting…' : invitation ? 'Join the table' : friends ? 'Create a table' : 'Start game'}
           </Button>
           {invitation && (
@@ -141,11 +140,11 @@ export function SetupScreen({ onStart }: { onStart: (players: PlayerConfig[], fl
   )
 }
 
-function Choice({ legend, children }: { legend: string; children: ReactNode }) {
+function Choice({ legend, grid = false, children }: { legend: string; grid?: boolean; children: ReactNode }) {
   return (
-    <fieldset className="mt-5">
+    <fieldset className="mt-4">
       <legend className="mb-1 font-medium">{legend}</legend>
-      <div className="flex gap-2">{children}</div>
+      <div className={grid ? 'grid grid-cols-2 gap-2' : 'flex gap-2'}>{children}</div>
     </fieldset>
   )
 }

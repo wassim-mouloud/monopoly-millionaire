@@ -1,3 +1,4 @@
+import { FLEETS } from '../fleets.ts'
 import { PROPERTY_INDEXES } from '../engine/board.ts'
 import type { GameAction, GameState, TradeSide } from '../engine/types.ts'
 import type { Fleet } from '../store/gameStore.ts'
@@ -54,7 +55,7 @@ const isCount = (value: unknown): value is number => Number.isSafeInteger(value)
 const isProperty = (value: unknown): value is number => PROPERTY_INDEXES.includes(value as number)
 /** The smallest bill is M1k. */
 const isCash = (value: unknown): value is number => isCount(value) && value % 1_000 === 0
-const isFleet = (value: unknown): value is Fleet => value === 'SEA' || value === 'AIR'
+const isFleet = (value: unknown): value is Fleet => FLEETS.some((fleet) => fleet === value)
 
 /** Tidies a typed name: no control characters or runs of spaces. */
 export function cleanName(name: string): string {

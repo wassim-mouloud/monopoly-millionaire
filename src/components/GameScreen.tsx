@@ -9,11 +9,12 @@ import { Dice as DrawnDice } from './Dice.tsx'
 import { GameModals } from './GameModals.tsx'
 import { GameOver } from './GameOver.tsx'
 import { HandDock } from './HandDock.tsx'
+import { Moments } from './Moments.tsx'
 import { MoneyTray } from './MoneyTray.tsx'
 import { NoticeToast } from './NoticeToast.tsx'
 import { useViewStore } from './scene/viewStore.ts'
 import { Players } from './Players.tsx'
-import { Prank } from './Prank.tsx'
+import { RollConsole } from './RollConsole.tsx'
 import { RailHeader } from './SideRail.tsx'
 import { viewerOf } from './seats.ts'
 import { Stage } from './Stage.tsx'
@@ -41,7 +42,7 @@ const PANEL = 'pointer-events-auto rounded-lg bg-onyx-deep/90 p-2.5 shadow-[0_10
 export function GameScreen(props: GameScreenProps) {
   const { game, fleets, fast, onQuit } = props
   const me = viewerOf(game)
-  const { flat, inspecting, inspect } = useViewStore()
+  const { flat, camera, inspecting, inspect } = useViewStore()
   const [panel, setPanel] = useState<OpenPanel>(null)
   const [resultsClosed, setResultsClosed] = useState(false)
 
@@ -57,7 +58,7 @@ export function GameScreen(props: GameScreenProps) {
         resultsClosed={resultsClosed}
         onCloseResults={() => setResultsClosed(true)}
       />
-      <Prank game={game} />
+      <Moments game={game} fleets={fleets} me={me} fast={fast} />
       <NoticeToast notice={props.notice} onDone={props.onNoticeDone} />
     </>
   )
@@ -71,7 +72,7 @@ export function GameScreen(props: GameScreenProps) {
   return (
     // Only the panels catch the pointer; everything between them belongs to the 3D board.
     <main className={`pointer-events-none relative ${flat ? 'bg-onyx-deep' : ''}`}>
-      <div className="flex min-h-dvh flex-col gap-2 p-2 max-lg:pb-20 lg:grid lg:h-dvh lg:grid-cols-[var(--side)_minmax(0,1fr)_var(--side)] lg:gap-0 lg:p-0">
+      <div className="flex min-h-dvh flex-col gap-2 p-2 max-lg:pb-20 lg:grid lg:h-dvh lg:grid-cols-[var(--side)_minmax(0,calc(105dvh+16px))_var(--side)] lg:justify-center lg:gap-0 lg:p-0">
         <div className="contents min-h-0 flex-col gap-2 lg:flex lg:p-2">
           <div className={`${PANEL} shrink-0 max-lg:order-5`}>
             <RailHeader {...props} />
@@ -80,13 +81,14 @@ export function GameScreen(props: GameScreenProps) {
             <Players game={game} fleets={fleets} onInspect={inspect} />
           </section>
           <div className="pointer-events-auto max-lg:order-3 lg:flex lg:min-h-9 lg:flex-1 lg:flex-col">
-            <Ticker log={game.log} />
+            <Ticker log={game.log} players={game.players} />
           </div>
         </div>
 
         <div className="order-first grid place-items-center lg:order-none">
+          <div className="@container relative w-full lg:aspect-square lg:w-[min(100dvh,calc(100vw-2*var(--side)))]">
           {flat ? (
-            <div className="pointer-events-auto w-full lg:w-[min(100dvh,calc(100vw-2*var(--side)))]">
+            <div className="pointer-events-auto w-full">
               <Board game={game} fleets={fleets} fast={fast} onInspect={inspect}>
                 <BoardCenter>
                   <DrawnDice dice={props.dice} throws={props.throws} fast={fast} />
@@ -96,6 +98,12 @@ export function GameScreen(props: GameScreenProps) {
           ) : (
             <div className="h-[min(100vw,62dvh)] lg:hidden" />
           )}
+            {game.phase !== 'GAME_OVER' && (
+              <div className={`relative z-10 flex justify-center max-lg:pt-2 lg:absolute lg:inset-x-0 ${flat || camera === 'CHASE' ? 'lg:top-[76%]' : 'lg:top-[71%]'}`}>
+                <RollConsole {...props} me={me} />
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="contents min-h-0 flex-col gap-2 lg:flex lg:p-2 lg:pb-0">

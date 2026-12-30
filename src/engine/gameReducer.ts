@@ -357,7 +357,7 @@ function resolveRoll(s: GameState): void {
     }
     player.jailTurns += 1
     if (player.jailTurns < MAX_JAIL_TURNS) {
-      say(s, `${player.name} stays in Jail`)
+      say(s, `${player.name} stays in Kharrouba`)
       s.phase = 'TURN_END'
       return
     }
@@ -419,14 +419,14 @@ function sendToJail(s: GameState): void {
   s.tripPending = false
   s.spaceAction = null
   s.phase = 'TURN_END'
-  say(s, `${player.name} goes to Jail`)
+  say(s, `${player.name} goes to Kharrouba`)
 }
 
 function releaseFromJail(s: GameState, id: PlayerId): void {
   const player = getPlayer(s, id)
   player.inJail = false
   player.jailTurns = 0
-  say(s, `${player.name} leaves Jail`)
+  say(s, `${player.name} leaves Kharrouba`)
 }
 
 function startNextTurn(s: GameState): void {

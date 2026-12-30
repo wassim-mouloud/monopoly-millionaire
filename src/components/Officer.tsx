@@ -1,4 +1,4 @@
-/** Our own police officer for Go To Jail: one hand up to say stop, a cell window behind. */
+/** Our own police officer for Go To Kharrouba: one hand up to say stop, a cell window behind. */
 export function Officer({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden>

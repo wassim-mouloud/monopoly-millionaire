@@ -59,9 +59,9 @@ describe('notices', () => {
       g.auction = { property: 4, highBid: 0, highBidder: null, bidders: [1] }
     })
     const bid = { type: 'BID', amount: 7_000 } as const
-    expect(noticeFor(start, bid, after(start, bid))).toBe('Sold! Bot wins Harbor Walk for M7k')
+    expect(noticeFor(start, bid, after(start, bid))).toBe('Sold! Bot wins Skikda for M7k')
     const pass = { type: 'PASS_BID' } as const
-    expect(noticeFor(start, pass, after(start, pass))).toBe('No bids. Harbor Walk stays unowned')
+    expect(noticeFor(start, pass, after(start, pass))).toBe('No bids. Skikda stays unowned')
   })
 
   it('reports the answer to your offer', () => {
@@ -83,6 +83,6 @@ describe('notices', () => {
       if (valley) valley.owner = 0
     })
     const steal = { type: 'PLAY_FORTUNE', cardId: 'SLY-1', take: 31 } as const
-    expect(noticeFor(game, steal, after(game, steal))).toBe('Bot plays Quiet Takeover on Ann for Diamond Ridge')
+    expect(noticeFor(game, steal, after(game, steal))).toBe('Bot plays Quiet Takeover on Ann for Alger')
   })
 })

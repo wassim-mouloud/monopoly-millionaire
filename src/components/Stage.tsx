@@ -1,10 +1,11 @@
+import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BOARD, propertyAt } from '../engine/board.ts'
 import { getFortuneCard } from '../engine/cards.ts'
 import { JAIL_FINE, MAX_JAIL_TURNS } from '../engine/constants.ts'
 import { getActivePlayer, getPlayer } from '../engine/rules.ts'
-import type { Dice as DiceValue, GameAction, GameState, PlayerId } from '../engine/types.ts'
+import type { GameAction, GameState, PlayerId } from '../engine/types.ts'
 import type { Fleet } from '../store/gameStore.ts'
 import { Button } from './Button.tsx'
 import { DeckCard, FortuneFace } from './CardFace.tsx'
@@ -20,9 +21,6 @@ export interface StageProps {
   game: GameState
   fleets: Fleet[]
   me: PlayerId
-  dice: DiceValue
-  throws: number
-  fast: boolean
   dispatch: (action: GameAction) => void
   setPanel: (panel: OpenPanel) => void
 }
@@ -39,9 +37,9 @@ export function Stage(props: StageProps) {
   return (
     <div className={visual ? 'grid grid-cols-[150px_minmax(0,1fr)] items-center gap-4 lg:grid-cols-1 lg:gap-3' : ''}>
       {visual && <div className="mx-auto w-full max-w-48">{visual}</div>}
-      <div>
+      <motion.div key={`${game.phase}-${game.currentPlayer}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }}>
         <Prompt {...props} mine={mine} />
-      </div>
+      </motion.div>
     </div>
   )
 }
@@ -63,7 +61,7 @@ function visualFor({ game, me, fleets }: StageProps): ReactNode {
   if (game.phase === 'PASSING_GO_UPGRADE') {
     const { tier } = getPlayer(game, game.currentPlayer)
     const next = tier === 1 ? 3 : 5
-    const fleet = fleets[game.currentPlayer] ?? 'SEA'
+    const fleet = fleets[game.currentPlayer] ?? 'CARS'
     const color = playerColor(game.currentPlayer)
     return (
       <div className="flex flex-col items-center gap-1 text-center text-sm">
@@ -107,17 +105,14 @@ function Prompt(props: StageProps & { mine: boolean }) {
                   : `Roll a double to get out. Attempt ${attempt} of ${MAX_JAIL_TURNS}.`
               }
             >
-              You're in Jail
+              You're in Kharrouba
             </PanelTitle>
             <Actions>
-              <Button variant="primary" onClick={() => dispatch({ type: 'ROLL_DICE' })}>
-                Roll for a double
-              </Button>
               <Button disabled={player.cash < JAIL_FINE} onClick={() => dispatch({ type: 'PAY_JAIL_FINE' })}>
                 Pay {money(JAIL_FINE)}
               </Button>
               {player.jailCards.length > 0 && (
-                <Button onClick={() => dispatch({ type: 'USE_JAIL_CARD' })}>Use Jail Free card</Button>
+                <Button onClick={() => dispatch({ type: 'USE_JAIL_CARD' })}>Use Kharrouba Free card</Button>
               )}
               {manage}
             </Actions>
@@ -130,9 +125,6 @@ function Prompt(props: StageProps & { mine: boolean }) {
             Your turn
           </PanelTitle>
           <Actions>
-            <Button variant="primary" className="basis-full py-2.5 text-base!" onClick={() => dispatch({ type: 'ROLL_DICE' })}>
-              Roll dice
-            </Button>
             {manage}
           </Actions>
         </>
@@ -186,13 +178,10 @@ function Prompt(props: StageProps & { mine: boolean }) {
       if (!mine) return <PanelTitle>{player.name} finishes up</PanelTitle>
       return (
         <>
-          <PanelTitle note={player.inJail ? "You're in Jail." : `You're on ${space}.`}>
+          <PanelTitle note={player.inJail ? "You're in Kharrouba." : `You're on ${space}.`}>
             {game.extraRoll ? 'Double! Roll again' : 'Anything else?'}
           </PanelTitle>
           <Actions>
-            <Button variant="primary" className="basis-full py-2.5 text-base!" onClick={() => dispatch({ type: 'END_TURN' })}>
-              {game.extraRoll ? 'Continue' : 'End turn'}
-            </Button>
             {manage}
           </Actions>
         </>

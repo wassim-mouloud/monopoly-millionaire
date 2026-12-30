@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { getCard, getFortuneCard } from '../engine/cards.ts'
 import type { DeckName } from '../engine/types.ts'
 import { ChanceMark } from './ChanceMark.tsx'
+import { ClubFront } from './ClubCard.tsx'
 import { Diamond } from './Diamond.tsx'
 import { Emblem } from './Emblem.tsx'
 import { picture, slotFor } from './pictures.ts'
@@ -35,7 +36,7 @@ function Back({ kind }: { kind: Kind }) {
 interface FlipProps {
   kind: Kind
   /** Left out for a card that must stay face down. */
-  front?: { title: string; text: string; footer?: string }
+  front?: { title: string; text: string; footer?: string; clubCard?: string }
 }
 
 /** Lands face down, lifts, and turns over. */
@@ -69,7 +70,7 @@ function FlipCard({ kind, front }: FlipProps) {
   )
 }
 
-function Front({ kind, title, text, footer }: { kind: Kind } & NonNullable<FlipProps['front']>) {
+function Front({ kind, title, text, footer, clubCard }: { kind: Kind } & NonNullable<FlipProps['front']>) {
   const photo = picture(slotFor.cardFront(title))
   if (photo) {
     return (
@@ -82,6 +83,7 @@ function Front({ kind, title, text, footer }: { kind: Kind } & NonNullable<FlipP
       </div>
     )
   }
+  if (clubCard) return <ClubFront cardId={clubCard} className={FACE} />
   return (
     <div className={`${FACE} card-stock text-ink`}>
       <span aria-hidden className="pointer-events-none absolute inset-1.5 rounded border border-stone/60" />
@@ -102,7 +104,7 @@ function Front({ kind, title, text, footer }: { kind: Kind } & NonNullable<FlipP
 
 export function DeckCard({ deck, cardId }: { deck: DeckName; cardId: string }) {
   const { title, text } = getCard(cardId)
-  return <FlipCard kind={deck} front={{ title, text }} />
+  return <FlipCard kind={deck} front={{ title, text, ...(deck === 'LIFESTYLE' && { clubCard: cardId }) }} />
 }
 
 /** Fortune cards are private, so a rival's never turns over. */

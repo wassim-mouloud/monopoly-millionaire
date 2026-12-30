@@ -1,7 +1,6 @@
 import type { BillStack } from '../engine/money.ts'
 import { Emblem } from './Emblem.tsx'
 import { picture, slotFor } from './pictures.ts'
-import { useViewStore } from './scene/viewStore.ts'
 import { money } from './theme.ts'
 
 /** Paper and ink for each bill. */
@@ -18,8 +17,6 @@ export const INKS: Record<BillStack['value'], { paper: string; ink: string }> = 
 const PETALS = Array.from({ length: 9 }, (_, n) => n * 20)
 
 export function Bill({ value }: { value: BillStack['value'] }) {
-  const banker = useViewStore((view) => view.banker)
-  const portrait = banker ? picture('troll') : undefined
   const photo = picture(slotFor.bill(value))
   if (photo) return <img src={photo} alt="" className="block aspect-[2/1] w-full rounded-[2px] object-cover" />
   const { paper, ink } = INKS[value]
@@ -38,43 +35,38 @@ export function Bill({ value }: { value: BillStack['value'] }) {
           <text x="91" y="42" textAnchor="end">{label}</text>
         </g>
       </svg>
-      {portrait ? (
-        <img src={portrait} alt="" className="absolute top-1/2 left-1/2 aspect-square w-[27%] -translate-1/2 rounded-full object-cover" />
-      ) : (
-        <Emblem dark className="absolute top-1/2 left-1/2 w-[15%] -translate-1/2" />
-      )}
+      <Emblem dark className="absolute top-1/2 left-1/2 w-[15%] -translate-1/2" />
     </span>
   )
 }
 
-/** More than this and the pile stops growing; the number underneath keeps counting. */
-const VISIBLE = 7
+/** More than this and the pile stops growing; the number keeps counting. */
+const VISIBLE = 5
 
-/** A slightly untidy pile you can count. */
+/** A squared-off pile in its own slot. An empty slot just shows which bill belongs there. */
 export function BillPile({ value, count }: BillStack) {
   const shown = Math.min(count, VISIBLE)
   return (
-    <li
-      aria-label={`${count} ${count === 1 ? 'bill' : 'bills'} of ${money(value)}`}
-      className="flex flex-col justify-end"
-    >
-      <span aria-hidden className="relative block" style={{ paddingTop: VISIBLE * 2 }}>
+    <li aria-label={`${count} ${count === 1 ? 'bill' : 'bills'} of ${money(value)}`} className="cash-slot rounded-lg px-1.5 pt-1 pb-1">
+      <span aria-hidden className="relative block" style={{ paddingTop: VISIBLE * 1.5 }}>
         {count === 0 ? (
-          <span className="block aspect-[2/1] rounded-[2px] border border-dashed border-bone/35" />
+          <span className="block aspect-[2/1]" />
         ) : (
           Array.from({ length: shown }, (_, n) => (
             <span
               key={n}
-              className={`animate-deal block shadow-[0_1px_1.5px_rgb(0_0_0/0.6)] ${n === 0 ? 'relative' : 'absolute inset-x-0 bottom-0'}`}
-              style={{ translate: `${((n * 7) % 5) - 2}px ${-n * 2}px`, rotate: `${((n * 5) % 4) - 1.5}deg` }}
+              className={`animate-deal block shadow-[0_1px_1px_rgb(0_0_0/0.75)] ${n === 0 ? 'relative' : 'absolute inset-x-0 bottom-0'}`}
+              style={{ translate: `0 ${-n * 1.5}px` }}
             >
               <Bill value={value} />
+              {n === shown - 1 && <span className="absolute inset-0 rounded-[2px] bg-linear-to-br from-white/30 via-transparent to-black/15" />}
             </span>
           ))
         )}
       </span>
-      <span className="mt-1 text-center text-xs text-mist">
-        <span className="font-semibold text-cream">{count}</span> × {money(value)}
+      <span aria-hidden className={`mt-1 flex items-baseline justify-between px-0.5 text-xs leading-tight ${count === 0 ? 'opacity-35' : ''}`}>
+        <span className="text-mist">{money(value)}</span>
+        <span className="font-semibold text-ivory">{count === 0 ? '–' : `×${count}`}</span>
       </span>
     </li>
   )

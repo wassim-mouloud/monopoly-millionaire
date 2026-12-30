@@ -1,3 +1,4 @@
+import { freshFleet } from '../fleets.ts'
 import { nextStep } from '../components/pacing.ts'
 import { pace } from '../components/timing.ts'
 import { chooseAiAction } from '../engine/aiPlayer.ts'
@@ -153,7 +154,7 @@ export class Table {
     const wanted = Math.min(count, MAX_PLAYERS - this.seats.length)
     for (let n = 0; n < wanted; n++) {
       const name = RIVAL_NAMES[n] ?? 'Rival'
-      this.seats.push({ name: this.freeName(name), fleet: n % 2 === 0 ? 'AIR' : 'SEA', key: null, line: null, awaySince: 0 })
+      this.seats.push({ name: this.freeName(name), fleet: freshFleet(this.seats.map((seat) => seat.fleet)), key: null, line: null, awaySince: 0 })
     }
     this.tellTable()
   }

@@ -86,7 +86,7 @@ function preRoll(state: GameState, me: PlayerId): GameAction {
   if (managed) return managed
   const player = getPlayer(state, me)
   if (player.inJail) {
-    // Time in Jail is time not collecting salaries, so leave when it's affordable.
+    // Time in Kharrouba is time not collecting salaries, so leave when it's affordable.
     if (player.jailCards.length > 0) return { type: 'USE_JAIL_CARD' }
     const spare = player.cash - JAIL_FINE
     if (player.cash < SPRINT_CASH && spare >= reserve(state, me)) return { type: 'PAY_JAIL_FINE' }

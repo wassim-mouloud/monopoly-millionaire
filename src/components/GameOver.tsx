@@ -29,7 +29,7 @@ export function GameOver({ game, fleets, me, onQuit, onShowResults }: Props) {
       className="flex h-full flex-col items-center justify-center py-4 text-center"
     >
       <MoverIcon
-        fleet={fleets[winner.id] ?? 'SEA'}
+        fleet={fleets[winner.id] ?? 'CARS'}
         tier={winner.tier}
         color={playerColor(winner.id)}
         className="w-40 drop-shadow-[0_6px_16px_rgb(241_233_218/0.3)]"

@@ -3,11 +3,14 @@ import { Canvas } from '@react-three/fiber'
 import { MirroredRepeatWrapping } from 'three'
 import type { Dice, GameState } from '../../engine/types.ts'
 import type { Fleet } from '../../store/gameStore.ts'
+import { getActivePlayer } from '../../engine/rules.ts'
 import { picture } from '../pictures.ts'
+import { viewerOf } from '../seats.ts'
 import { BoardModel, Decks, HoveredSpace, Properties } from './BoardModel.tsx'
 import { CameraRig, FOV } from './CameraRig.tsx'
 import { usePainted, usePhoto } from './materials.tsx'
 import { woodTexture } from './paint.tsx'
+import { Celebrations, Destination, Motes } from './Effects.tsx'
 import { useViewStore } from './viewStore.ts'
 import { Bank, CoinBurst, FlyingCash, Movers, RollingDice, Showcase, spots } from './Pieces.tsx'
 
@@ -59,9 +62,12 @@ function OnceOpen({ game, fleets, dice, throws, fast }: Props & { game: GameStat
       <Properties game={game} />
       <Decks game={game} />
       <Movers game={game} fleets={fleets} fast={fast} />
-      <RollingDice dice={dice} throws={throws} fast={fast} thrower={game.currentPlayer} />
+      <RollingDice dice={dice} throws={throws} fast={fast} thrower={game.currentPlayer} ready={game.phase === 'PRE_ROLL' && getActivePlayer(game) === viewerOf(game)} />
       <FlyingCash game={game} />
       <HoveredSpace game={game} />
+      <Destination game={game} />
+      <Celebrations game={game} />
+      <Motes />
       {champion && (
         <group position={champion}>
           <CoinBurst count={160} spread={3.2} />

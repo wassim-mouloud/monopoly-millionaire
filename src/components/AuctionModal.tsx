@@ -60,7 +60,7 @@ export function AuctionModal({ game, auction, fleets, me, dispatch }: Props) {
                 <Bidder
                   key={player.id}
                   player={player}
-                  fleet={fleets[player.id] ?? 'SEA'}
+                  fleet={fleets[player.id] ?? 'CARS'}
                   bid={bids[player.id]}
                   status={
                     player.id === auction.highBidder

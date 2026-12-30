@@ -6,10 +6,12 @@ import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Texture } from 'three'
 import { BRAND } from '../../brand.ts'
 import { BOARD } from '../../engine/board.ts'
+import { DECKS, getCard } from '../../engine/cards.ts'
 import type { BillStack } from '../../engine/money.ts'
 import type { DeckName, PropertySpace, Space } from '../../engine/types.ts'
 import { INKS } from '../Bill.tsx'
 import { ChanceRing } from '../ChanceMark.tsx'
+import { ClubArt, oneLine, sideOf, SIDES } from '../ClubCard.tsx'
 import { Diamond, DIAMOND_SHAPE } from '../Diamond.tsx'
 import { Emblem } from '../Emblem.tsx'
 import { Officer } from '../Officer.tsx'
@@ -206,7 +208,7 @@ async function paintSpecial(ctx: Ctx, u: number, space: Exclude<Space, PropertyS
     ctx.fillRect(-w / 2, -h / 2, w, h)
     place(ctx, image, 0, (officer ? -0.14 : -0.2) * u, size)
     if (space.kind === 'CARD' && space.deck === 'CHANCE') question(ctx, 0, -0.2 * u, 0.6 * size)
-    const label = space.kind === 'JAIL' ? 'Jail / Just Visiting' : space.name
+    const label = space.kind === 'JAIL' ? 'Kharrouba / Just Visiting' : space.name
     write(ctx, label, 0, (officer ? 0.61 : 0.42) * u, w * 0.9, 0.15 * u, `500 $ ${SANS}`, CREAM)
   }
 }
@@ -334,12 +336,39 @@ export async function cardBack(kind: DeckName | 'FORTUNE'): Promise<Texture> {
   return toTexture(element)
 }
 
-export async function cardFront(title: string, text: string): Promise<Texture> {
+export async function cardFront(cardId: string): Promise<Texture> {
   await fontsReady()
+  const { title, text } = getCard(cardId)
   const own = await photo(slotFor.cardFront(title))
   const [element, ctx] = canvas(CARD_W, CARD_H)
   if (own) {
     cover(ctx, own, 0, 0, CARD_W, CARD_H)
+    return toTexture(element)
+  }
+  if (DECKS.LIFESTYLE.some(({ id }) => id === cardId)) {
+    const { name, paper, ink, soft, line } = SIDES[sideOf(cardId)]
+    const art = await drawn(<ClubArt cardId={cardId} />, 904, 528)
+    ctx.fillStyle = paper
+    ctx.fillRect(0, 0, CARD_W, CARD_H)
+    const badge = await photo(slotFor.badge(sideOf(cardId)))
+    // With a badge, the heading needs more room and the picture moves down.
+    const top = badge ? 122 : 88
+    if (badge) {
+      const [tall, wide] = [84, (84 * badge.width) / badge.height]
+      ctx.font = `600 40px ${SANS}`
+      const label = ctx.measureText(name).width
+      const left = (CARD_W - wide - 16 - label) / 2
+      ctx.drawImage(badge, left, 32, wide, tall)
+      write(ctx, name, left + wide + 16 + label / 2, 76, 400, 40, `600 $ ${SANS}`, soft)
+    } else write(ctx, name, CARD_W / 2, 58, 400, 34, `600 $ ${SANS}`, soft)
+    ctx.drawImage(art, 24, top, CARD_W - 48, 264)
+    ctx.fillStyle = line
+    ctx.fillRect(24, top + 264, CARD_W - 48, 7)
+    ctx.strokeStyle = line
+    ctx.lineWidth = 5
+    ctx.strokeRect(22, 22, CARD_W - 44, CARD_H - 44)
+    write(ctx, title, CARD_W / 2, top + 324, 420, 48, `700 $ ${DISPLAY}`, ink)
+    write(ctx, oneLine(text), CARD_W / 2, top + 462, 410, 36, `500 $ ${SANS}`, ink)
     return toTexture(element)
   }
   ctx.fillStyle = CREAM
@@ -353,7 +382,7 @@ export async function cardFront(title: string, text: string): Promise<Texture> {
 }
 
 /** `portrait` names a photo to print in the middle in place of the M. */
-export async function billTexture(value: BillStack['value'], portrait?: string): Promise<Texture> {
+export async function billTexture(value: BillStack['value']): Promise<Texture> {
   await fontsReady()
   const [w, h] = [512, 256]
   const own = await photo(slotFor.bill(value))
@@ -380,17 +409,7 @@ export async function billTexture(value: BillStack['value'], portrait?: string):
   ctx.arc(w / 2, h / 2, 58, 0, Math.PI * 2)
   ctx.fill()
   ctx.stroke()
-  const face = portrait ? await photo(portrait) : null
-  if (face) {
-    ctx.save()
-    ctx.beginPath()
-    ctx.arc(w / 2, h / 2, 74, 0, Math.PI * 2)
-    ctx.clip()
-    cover(ctx, face, w / 2 - 74, h / 2 - 74, 148, 148)
-    ctx.restore()
-  } else {
-    ctx.drawImage(emblem, w / 2 - 39, h / 2 - 30, 78, 60)
-  }
+  ctx.drawImage(emblem, w / 2 - 39, h / 2 - 30, 78, 60)
   const label = String(value / 1_000)
   write(ctx, label, 72, 60, 200, 62, `700 $ ${DISPLAY}`, ink)
   write(ctx, label, w - 72, h - 56, 200, 62, `700 $ ${DISPLAY}`, ink)

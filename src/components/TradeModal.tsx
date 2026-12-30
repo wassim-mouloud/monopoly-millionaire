@@ -30,7 +30,7 @@ function listItems(side: TradeSide): string[] {
   return [
     ...(side.cash > 0 ? [money(side.cash)] : []),
     ...side.properties.map((index) => propertyAt(index).name),
-    ...(side.jailCards > 0 ? ['Get Out of Jail Free'] : []),
+    ...(side.jailCards > 0 ? ['Get Out of Kharrouba Free'] : []),
   ]
 }
 
@@ -115,7 +115,7 @@ function Pane({ game, owner, receiver, title, fleet, side, onChange }: PaneProps
   return (
     <section className="min-w-0 rounded-lg bg-onyx-deep/60 p-3 ring-1 ring-bone/30">
       <h3 className="flex items-center gap-2 font-display text-xl text-ivory">
-        <MoverIcon fleet={fleet ?? 'SEA'} tier={owner.tier} color={playerColor(owner.id)} className="w-9" />
+        <MoverIcon fleet={fleet ?? 'CARS'} tier={owner.tier} color={playerColor(owner.id)} className="w-9" />
         {title}
       </h3>
       <div className="mt-2 flex items-center gap-2">
@@ -179,7 +179,7 @@ function Pane({ game, owner, receiver, title, fleet, side, onChange }: PaneProps
             checked={side.jailCards > 0}
             onChange={(event) => onChange({ ...side, jailCards: event.target.checked ? 1 : 0 })}
           />
-          Get Out of Jail Free
+          Get Out of Kharrouba Free
         </label>
       )}
     </section>

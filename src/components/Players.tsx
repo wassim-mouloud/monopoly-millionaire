@@ -6,6 +6,7 @@ import { getActivePlayer } from '../engine/rules.ts'
 import type { ColorGroup, GameState, Player, Tier } from '../engine/types.ts'
 import type { Fleet } from '../store/gameStore.ts'
 import { MoverIcon } from './MoverIcon.tsx'
+import { MoneyChange, RollingMoney } from './RollingMoney.tsx'
 import { useViewStore } from './scene/viewStore.ts'
 import { viewerOf } from './seats.ts'
 import { exactMoney, GROUP_COLORS, GROUP_INK, playerColor, TIER_NAMES } from './theme.ts'
@@ -40,10 +41,10 @@ export function Players({ game, fleets, onInspect }: Props) {
       {game.players.map((player) => (
         <li
           key={player.id}
-          className={`rounded-lg border-l-[6px] bg-[#141418] p-2 short:py-1 ${active === player.id ? 'ring-2 ring-bone' : 'ring-1 ring-white/8'} ${player.bankrupt ? 'opacity-45' : ''}`}
+          className={`rounded-lg border-l-[6px] bg-[#141418] p-2 short:py-1 ${active === player.id ? 'animate-active ring-2 ring-bone' : 'ring-1 ring-white/8'} ${player.bankrupt ? 'opacity-45' : ''}`}
           style={{ borderLeftColor: playerColor(player.id) }}
         >
-          <Summary player={player} fleet={fleets[player.id] ?? 'SEA'} mine={player.id === me} />
+          <Summary player={player} fleet={fleets[player.id] ?? 'CARS'} mine={player.id === me} />
           {!player.bankrupt && <Sets game={game} player={player} onInspect={onInspect} />}
         </li>
       ))}
@@ -59,14 +60,14 @@ function Summary({ player, fleet, mine }: { player: Player; fleet: Fleet; mine: 
   return (
     <>
       <div className="flex items-center gap-2">
-        <MoverIcon fleet={fleet} tier={player.tier} color={playerColor(player.id)} className="w-9 shrink-0" />
+        <MoverIcon fleet={fleet} tier={player.tier} color={playerColor(player.id)} className="w-9 shrink-0 short:w-7" />
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline gap-1.5 leading-tight font-medium">
             <span className="truncate">{player.name}</span>
             {mine && <span className="text-xs text-mist">You</span>}
           </p>
           <p className="flex items-center gap-2 text-xs">
-            {player.inJail ? <span className="text-[#ffb4a3]">In Jail</span> : <Stars tier={player.tier} />}
+            {player.inJail ? <span className="text-[#ffb4a3]">In Kharrouba</span> : <Stars tier={player.tier} />}
             {cards > 0 && (
               <span className="flex items-center gap-0.5 text-mist" title={`${cards} Fortune ${cards === 1 ? 'card' : 'cards'}`}>
                 <Gem className="size-3" aria-hidden />
@@ -76,8 +77,9 @@ function Summary({ player, fleet, mine }: { player: Player; fleet: Fleet; mine: 
             )}
           </p>
         </div>
-        <p className="text-right text-lg leading-tight font-semibold text-ivory">
-          {player.bankrupt ? 'Bankrupt' : exactMoney(player.cash)}
+        <p className="relative text-right text-lg short:text-base leading-tight font-semibold text-ivory">
+          {player.bankrupt ? 'Bankrupt' : <RollingMoney value={player.cash} />}
+          <MoneyChange value={player.cash} />
         </p>
       </div>
       {!player.bankrupt && (

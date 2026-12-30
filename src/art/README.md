@@ -2,7 +2,7 @@
 
 Put photos in this folder and they replace the drawn artwork. Add `.jpg`,
 `.jpeg`, `.png`, `.webp` or `.svg` to the names below, for example
-`diamond-ridge.jpg`. Anything you leave out keeps its drawing.
+`alger.jpg`. Anything you leave out keeps its drawing.
 
 Photos only change how things look. The game still uses the prices and rents in
 `src/engine/board.ts` and the card effects in `src/engine/cards.ts`, so it shows
@@ -16,17 +16,11 @@ there, rename its picture to match.
 | `table` | The table on the start screen |
 | `board-center` | The middle of the board |
 | `go` | GO corner |
-| `jail` | Jail corner |
+| `jail` | Kharrouba corner |
 | `free-parking` | Free Parking corner |
-| `go-to-jail` | Go To Jail corner |
+| `go-to-jail` | Go To Kharrouba corner |
 | `chance-space` | Every Chance space |
 | `lifestyle-space` | Every Millionaire Lifestyle space |
-
-## A joke on a friend
-
-`troll` is a photo of a friend. For one of their turns it takes the place of the
-M on every bill, and later it comes with a jackpot of nothing. Their name and the
-wording are in `src/prank.ts`. Git ignores this photo, so it stays off GitHub.
 
 ## Movers
 
@@ -35,11 +29,17 @@ stands on a base in its player's color.
 
 | File name | Shown on |
 | --- | --- |
-| `rowboat` | Rowboat |
-| `speedboat` | Speedboat |
+| `taxi` | Taxi |
+| `sahara-4x4` | Sahara 4x4 |
+| `wedding-cortege` | Wedding Cortège |
+| `bakery-moped` | Bakery Moped |
+| `scooter` | Scooter |
+| `desert-rally-bike` | Desert Rally Bike |
+| `fishing-boat` | Fishing Boat |
+| `corsair-xebec` | Corsair Xebec |
 | `superyacht` | Superyacht |
-| `car` | Car |
-| `jet` | Jet |
+| `sahara-mail-plane` | Sahara Mail Plane |
+| `water-bomber` | Water Bomber |
 | `private-jet` | Private Jet |
 
 ## Paper money
@@ -62,28 +62,28 @@ deed card.
 
 | Property | Board picture | Title deed |
 | --- | --- | --- |
-| Copper Lane | `copper-lane` | `deed-copper-lane` |
-| Bargain Row | `bargain-row` | `deed-bargain-row` |
-| Harbor Walk | `harbor-walk` | `deed-harbor-walk` |
-| Breeze Street | `breeze-street` | `deed-breeze-street` |
-| Lagoon Lane | `lagoon-lane` | `deed-lagoon-lane` |
-| Gallery Street | `gallery-street` | `deed-gallery-street` |
-| Blossom Avenue | `blossom-avenue` | `deed-blossom-avenue` |
-| Couture Court | `couture-court` | `deed-couture-court` |
-| Vineyard Way | `vineyard-way` | `deed-vineyard-way` |
-| Sunset Terrace | `sunset-terrace` | `deed-sunset-terrace` |
-| Marina Drive | `marina-drive` | `deed-marina-drive` |
-| Style Square | `style-square` | `deed-style-square` |
-| Party Plaza | `party-plaza` | `deed-party-plaza` |
-| Showtime Boulevard | `showtime-boulevard` | `deed-showtime-boulevard` |
-| Champagne Circle | `champagne-circle` | `deed-champagne-circle` |
-| Golden Mile | `golden-mile` | `deed-golden-mile` |
-| Opera Square | `opera-square` | `deed-opera-square` |
-| Skyline Avenue | `skyline-avenue` | `deed-skyline-avenue` |
-| Penthouse Place | `penthouse-place` | `deed-penthouse-place` |
-| Emerald Heights | `emerald-heights` | `deed-emerald-heights` |
-| Platinum Point | `platinum-point` | `deed-platinum-point` |
-| Diamond Ridge | `diamond-ridge` | `deed-diamond-ridge` |
+| Tamanrasset | `tamanrasset` | `deed-tamanrasset` |
+| Timimoun | `timimoun` | `deed-timimoun` |
+| Skikda | `skikda` | `deed-skikda` |
+| Mostaganem | `mostaganem` | `deed-mostaganem` |
+| Jijel | `jijel` | `deed-jijel` |
+| Médéa | `medea` | `deed-medea` |
+| Tlemcen | `tlemcen` | `deed-tlemcen` |
+| Blida | `blida` | `deed-blida` |
+| Biskra | `biskra` | `deed-biskra` |
+| El Oued | `el-oued` | `deed-el-oued` |
+| Ghardaïa | `ghardaia` | `deed-ghardaia` |
+| Batna | `batna` | `deed-batna` |
+| Sétif | `setif` | `deed-setif` |
+| Tipaza | `tipaza` | `deed-tipaza` |
+| Tiaret | `tiaret` | `deed-tiaret` |
+| Sidi Bel Abbès | `sidi-bel-abbes` | `deed-sidi-bel-abbes` |
+| Annaba | `annaba` | `deed-annaba` |
+| Béjaïa | `bejaia` | `deed-bejaia` |
+| Tizi-Ouzou | `tizi-ouzou` | `deed-tizi-ouzou` |
+| Constantine | `constantine` | `deed-constantine` |
+| Oran | `oran` | `deed-oran` |
+| Alger | `alger` | `deed-alger` |
 
 ## Card backs
 
@@ -109,23 +109,23 @@ deed card.
 | Chance | Inheritance | `card-inheritance` |
 | Chance | Speeding Fine | `card-speeding-fine` |
 | Chance | Property Repairs | `card-property-repairs` |
-| Chance | Get Out of Jail Free | `card-get-out-of-jail-free` |
-| Chance | Go to Jail | `card-go-to-jail` |
+| Chance | Get Out of Kharrouba Free | `card-get-out-of-kharrouba-free` |
+| Chance | Go to Kharrouba | `card-go-to-kharrouba` |
 | Chance | Winning Bet | `card-winning-bet` |
-| Millionaire Lifestyle | Entrepreneur Award | `card-entrepreneur-award` |
-| Millionaire Lifestyle | Harbor Bonds | `card-harbor-bonds` |
-| Millionaire Lifestyle | Art Auction | `card-art-auction` |
-| Millionaire Lifestyle | Racehorse | `card-racehorse` |
-| Millionaire Lifestyle | Magazine Cover | `card-magazine-cover` |
-| Millionaire Lifestyle | Vintage Cellar | `card-vintage-cellar` |
-| Millionaire Lifestyle | Charity Gala | `card-charity-gala` |
-| Millionaire Lifestyle | Yacht Refit | `card-yacht-refit` |
-| Millionaire Lifestyle | Designer Wardrobe | `card-designer-wardrobe` |
-| Millionaire Lifestyle | Host a Party | `card-host-a-party` |
-| Millionaire Lifestyle | Dinner Is on You | `card-dinner-is-on-you` |
-| Millionaire Lifestyle | Red Carpet Ride | `card-red-carpet-ride` |
-| Millionaire Lifestyle | Friends in High Places | `card-friends-in-high-places` |
-| Millionaire Lifestyle | Tax Scandal | `card-tax-scandal` |
+| Millionaire Lifestyle | Treble Season | `card-treble-season` |
+| Millionaire Lifestyle | Socio Bonus | `card-socio-bonus` |
+| Millionaire Lifestyle | Camp Nou Box | `card-camp-nou-box` |
+| Millionaire Lifestyle | La Masia Gem | `card-la-masia-gem` |
+| Millionaire Lifestyle | Shirt Designer | `card-shirt-designer` |
+| Millionaire Lifestyle | Tiki-Taka Royalties | `card-tiki-taka-royalties` |
+| Millionaire Lifestyle | Bernabéu Season Ticket | `card-bernabeu-season-ticket` |
+| Millionaire Lifestyle | Real Madrid Shares | `card-real-madrid-shares` |
+| Millionaire Lifestyle | Boxes of White Shirts | `card-boxes-of-white-shirts` |
+| Millionaire Lifestyle | Clásico Party | `card-clasico-party` |
+| Millionaire Lifestyle | Lost Clásico Bet | `card-lost-clasico-bet` |
+| Millionaire Lifestyle | Victory Parade | `card-victory-parade` |
+| Millionaire Lifestyle | Culé Lawyer | `card-cule-lawyer` |
+| Millionaire Lifestyle | Wrong Stand | `card-wrong-stand` |
 | Fortune | Weekend Away! | `card-weekend-away` |
 | Fortune | Windfall | `card-windfall` |
 | Fortune | Insider Deal | `card-insider-deal` |
@@ -135,3 +135,13 @@ deed card.
 | Fortune | Quiet Takeover | `card-quiet-takeover` |
 | Fortune | Straight Swap | `card-straight-swap` |
 | Fortune | Secret Stash | `card-secret-stash` |
+
+## Club badges
+
+Printed as they are at the top of the football cards, beside the club's name. Only
+use pictures you have the rights to.
+
+| File name | Shown on |
+| --- | --- |
+| `badge-barca` | Every Barça card |
+| `badge-madrid` | Every Real Madrid card |

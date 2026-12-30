@@ -31,8 +31,10 @@ export function playerColor(id: number): string {
 }
 
 export const MOVER_NAMES: Readonly<Record<Fleet, Readonly<Record<Tier, string>>>> = {
-  SEA: { 1: 'Rowboat', 3: 'Speedboat', 5: 'Superyacht' },
-  AIR: { 1: 'Car', 3: 'Jet', 5: 'Private Jet' },
+  CARS: { 1: 'Taxi', 3: 'Sahara 4x4', 5: 'Wedding Cortège' },
+  MOTOS: { 1: 'Bakery Moped', 3: 'Scooter', 5: 'Desert Rally Bike' },
+  BOATS: { 1: 'Fishing Boat', 3: 'Corsair Xebec', 5: 'Superyacht' },
+  PLANES: { 1: 'Sahara Mail Plane', 3: 'Water Bomber', 5: 'Private Jet' },
 }
 
 export const TIER_NAMES: Readonly<Record<Tier, string>> = {

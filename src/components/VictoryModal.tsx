@@ -18,7 +18,7 @@ interface Props {
 }
 
 export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }: Props) {
-  const fleet = fleets[winner.id] ?? 'SEA'
+  const fleet = fleets[winner.id] ?? 'CARS'
   const standings = game.players
     .map((player) => ({ player, worth: getNetWorth(game, player.id) }))
     .sort((a, b) =>
@@ -69,7 +69,7 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
                 <th scope="row" className="py-2 text-left font-medium">
                   <span className="flex items-center gap-2">
                     <MoverIcon
-                      fleet={fleets[player.id] ?? 'SEA'}
+                      fleet={fleets[player.id] ?? 'CARS'}
                       tier={player.tier}
                       color={playerColor(player.id)}
                       className="w-8 shrink-0 max-sm:hidden"
@@ -77,7 +77,7 @@ export function VictoryModal({ game, winner, fleets, me, onPlayAgain, onClose }:
                     <span>
                       {player.name}
                       <span className="block text-xs font-normal text-mist">
-                        {player.bankrupt ? 'Bankrupt' : MOVER_NAMES[fleets[player.id] ?? 'SEA'][player.tier]}
+                        {player.bankrupt ? 'Bankrupt' : MOVER_NAMES[fleets[player.id] ?? 'CARS'][player.tier]}
                       </span>
                     </span>
                   </span>

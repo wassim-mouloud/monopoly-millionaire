@@ -1,3 +1,4 @@
+import type { Fleet } from '../fleets.ts'
 import { create } from 'zustand'
 import { getCard } from '../engine/cards.ts'
 import { gameReducer } from '../engine/gameReducer.ts'
@@ -6,7 +7,7 @@ import type { PlayerConfig } from '../engine/setup.ts'
 import type { Dice, GameAction, GameState } from '../engine/types.ts'
 import { noticeFor } from './notices.ts'
 
-export type Fleet = 'SEA' | 'AIR'
+export type { Fleet }
 
 export interface Notice {
   id: number

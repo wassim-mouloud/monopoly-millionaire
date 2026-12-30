@@ -65,7 +65,7 @@ function currentModal(props: Props): ReactElement | null {
     return <OfferModal key="offer" game={game} trade={game.trade} me={me} dispatch={dispatch} />
   }
   if (mine && game.phase === 'PASSING_GO_UPGRADE') {
-    return <UpgradeModal key="upgrade" player={getPlayer(game, me)} fleet={fleets[me] ?? 'SEA'} dispatch={dispatch} />
+    return <UpgradeModal key="upgrade" player={getPlayer(game, me)} fleet={fleets[me] ?? 'CARS'} dispatch={dispatch} />
   }
   if (mine && game.phase === 'BUILD') {
     return <BuildDrawer key="build" game={game} me={me} dispatch={dispatch} />
